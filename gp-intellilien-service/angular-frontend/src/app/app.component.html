@@ -1,0 +1,36 @@
+<!-- ✨ Resource API: Loading state during auth initialization -->
+@if (authResource.isLoading()) {
+    <div class="auth-loading-layout">
+        <app-loading-spinner></app-loading-spinner>
+    </div>
+} @else {
+    <!-- ✨ Resource API: Authenticated layout with sidebar -->
+    @if (authResource.value()?.isAuthenticated) {
+        <div class="layout dashboard collapse-lg">
+            <app-sidebar></app-sidebar>
+            <main id="main">
+                <app-topbar></app-topbar>
+                <div class="bg-grey-light m-3 mt-0 min-height-100 p-4">
+                    <router-outlet />
+                </div>
+            </main>
+        </div>
+    } @else {
+        <!-- ✨ Resource API: Unauthenticated layout (login, etc.) -->
+        <div class="auth-layout">
+            <router-outlet />
+        </div>
+    }
+}
+
+<!-- Session Timeout Warning Modal -->
+<div *ngIf="showSessionTimeoutWarning" class="session-timeout-modal">
+  <div class="modal-content">
+    <h3 class="heading-3-bold">Session Expiring Soon</h3>
+    <p class="base-regular">Your session is about to expire due to inactivity. Would you like to stay logged in?</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" (click)="logout()">Logout</button>
+      <button class="btn btn-primary" (click)="stayLoggedIn()">Stay Logged In</button>
+    </div>
+  </div>
+</div>

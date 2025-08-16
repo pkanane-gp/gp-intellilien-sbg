@@ -1,0 +1,8 @@
+{
+    "alive": true,
+    "application": "Collections Management System",
+    "email": "eng.admin@greyparrot.io",
+    "version": "{{ VERSION }}",
+    "errors": [],
+    "environment": "{{ ENVIRONMENT }}"
+  }

@@ -1,0 +1,96 @@
+<div>
+  <h2 class="heading-2-medium text-grey-dark">Trade Finance Dashboard</h2>
+  <br><br>
+
+  <div *ngIf="loading" class="text-center p-4">
+    <p>Loading dashboard metrics...</p>
+  </div>
+
+  <div *ngIf="error" class="text-center p-4">
+    <p class="text-error-normal">{{ error }}</p>
+    <button (click)="loadMetrics()" class="button-large">Retry</button>
+  </div>
+
+  <div *ngIf="metrics && !loading">
+    <div class="bordered rounded p-3 flex-row carousel" style="background-color: #f8f8f8;">
+      <div class="carousel-slider flex-row">
+        <div class="p-3 carousel-card">
+          <h5 class="heading-5-medium">Total Loans</h5>
+          <br><br>
+          <div class="flex-row gap-4" style="align-items: center;">
+            <h1 class="heading-1-bold">{{ metrics.totalLoans }}</h1>
+          </div>
+          <br>
+          <span class="text-grey-normal">Active loan records</span>
+        </div>
+
+        <div class="vr m-3"></div>
+
+        <div class="p-3 carousel-card">
+          <h5 class="heading-5-medium">Total Amount</h5>
+          <br><br>
+          <div class="flex-row gap-4" style="align-items: center;">
+            <h1 class="heading-1-bold">{{ formatCurrency(metrics.totalAmount) }}</h1>
+          </div>
+          <br>
+          <span class="text-grey-normal">Total portfolio value</span>
+        </div>
+
+        <div class="vr m-3"></div>
+
+        <div class="p-3 carousel-card">
+          <h5 class="heading-5-medium">Average Rate</h5>
+          <br><br>
+          <div class="flex-row gap-4" style="align-items: center;">
+            <h1 class="heading-1-bold">{{ metrics.averageInterestRate.toFixed(2) }}%</h1>
+          </div>
+          <br>
+          <span class="text-grey-normal">Average interest rate</span>
+        </div>
+
+        <div class="vr m-3"></div>
+
+        <div class="p-3 carousel-card">
+          <h5 class="heading-5-medium">Status Breakdown</h5>
+          <br><br>
+          <div class="flex-column gap-2">
+            <div *ngFor="let status of getStatusEntries()" class="flex-row space-between">
+              <span class="text-grey-normal">{{ status[0] }}</span>
+              <span class="pill">{{ status[1] }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <br><br>
+
+    <h4 class="heading-4-medium text-grey-dark">Quick Actions</h4>
+    <br>
+    <div class="flex-row gap-4">
+      <a routerLink="/loans-monitoring" class="bordered rounded p-4 flex-row gap-3" style="text-decoration: none; color: inherit; background-color: white;">
+        <span class="u-icon u-icon-24 text-primary-normal">o-table</span>
+        <div class="flex-column">
+          <h5 class="heading-5-medium">View All Loans</h5>
+          <span class="text-grey-normal text-small">Monitor and manage loan records</span>
+        </div>
+      </a>
+
+      <div class="bordered rounded p-4 flex-row gap-3" style="background-color: white; cursor: pointer;">
+        <span class="u-icon u-icon-24 text-primary-normal">o-download</span>
+        <div class="flex-column">
+          <h5 class="heading-5-medium">Generate Report</h5>
+          <span class="text-grey-normal text-small">Create detailed loan portfolio report</span>
+        </div>
+      </div>
+
+      <div class="bordered rounded p-4 flex-row gap-3" style="background-color: white; cursor: pointer;">
+        <span class="u-icon u-icon-24 text-primary-normal">o-gear</span>
+        <div class="flex-column">
+          <h5 class="heading-5-medium">Settings</h5>
+          <span class="text-grey-normal text-small">Configure monitoring preferences</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

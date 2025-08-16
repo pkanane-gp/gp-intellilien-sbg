@@ -1,0 +1,220 @@
+<div class="container">
+  <header class="page-header">
+    <div class="flex justify-between items-center">
+      <div>
+        <h1 class="page-title">Email Notifications</h1>
+        <p class="page-subtitle">Monitor and manage email notification queue</p>
+      </div>
+      <div class="flex gap-2">
+        <button 
+          class="btn btn-primary" 
+          (click)="refreshNotifications()"
+          [disabled]="loading">
+          <i class="icon-refresh" *ngIf="!loading"></i>
+          <i class="icon-loading animate-spin" *ngIf="loading"></i>
+          Refresh
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filters Section -->
+  <section class="card mb-6">
+    <div class="card-header">
+      <h3 class="card-title">Filters</h3>
+    </div>
+    <div class="card-body">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="form-group">
+          <label for="search" class="form-label">Search</label>
+          <input 
+            id="search"
+            type="text" 
+            class="form-input" 
+            placeholder="Search subject, recipients..."
+            [(ngModel)]="searchTerm">
+        </div>
+        
+        <div class="form-group">
+          <label for="status" class="form-label">Status</label>
+          <select id="status" class="form-select" [(ngModel)]="selectedStatus">
+            <option value="">All Statuses</option>
+            <option *ngFor="let status of availableStatuses" [value]="status">{{status}}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="recipientGroup" class="form-label">Recipient Group</label>
+          <select id="recipientGroup" class="form-select" [(ngModel)]="selectedRecipientGroup">
+            <option value="">All Groups</option>
+            <option *ngFor="let group of availableRecipientGroups" [value]="group">{{group}}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="dateFrom" class="form-label">Date From</label>
+          <input 
+            id="dateFrom"
+            type="datetime-local" 
+            class="form-input" 
+            [(ngModel)]="dateFrom">
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+        <div class="form-group">
+          <label for="dateTo" class="form-label">Date To</label>
+          <input 
+            id="dateTo"
+            type="datetime-local" 
+            class="form-input" 
+            [(ngModel)]="dateTo">
+        </div>
+      </div>
+
+      <div class="flex gap-2 mt-4">
+        <button class="btn btn-primary" (click)="applyFilters()" [disabled]="loading">
+          Apply Filters
+        </button>
+        <button class="btn btn-secondary" (click)="clearFilters()" [disabled]="loading">
+          Clear Filters
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Error Message -->
+  <div *ngIf="error" class="alert alert-error mb-6">
+    <i class="icon-alert-circle"></i>
+    <span>{{error}}</span>
+  </div>
+
+  <!-- Results Summary -->
+  <div class="flex justify-between items-center mb-4" *ngIf="!loading && !error">
+    <span class="text-muted">
+      Showing {{(currentPage - 1) * pageSize + 1}} to {{getDisplayEndRecord()}} 
+      of {{totalRecords}} email notifications
+    </span>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="flex justify-center items-center py-12">
+    <div class="loading-spinner"></div>
+    <span class="ml-3">Loading email notifications...</span>
+  </div>
+
+  <!-- Email Notifications Table -->
+  <div *ngIf="!loading && !error" class="card">
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Subject</th>
+            <th>Recipients</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Sent</th>
+            <th>Retries</th>
+            <th>Related Entity</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let notification of filteredNotifications; trackBy: trackByNotification">
+            <td class="font-mono text-sm">{{notification.id}}</td>
+            <td>
+              <div class="max-w-xs truncate" [title]="notification.subject">
+                {{notification.subject}}
+              </div>
+            </td>
+            <td>
+              <div class="max-w-xs">
+                <span class="text-sm" [title]="getRecipientEmails(notification.recipientEmails).join(', ')">
+                  {{formatRecipients(notification.recipientEmails)}}
+                </span>
+                <div class="text-xs text-muted">{{notification.recipientGroup}}</div>
+              </div>
+            </td>
+            <td>
+              <span class="badge" [ngClass]="getStatusBadgeClass(notification.status)">
+                {{notification.status}}
+              </span>
+            </td>
+            <td class="text-sm">{{formatTimestamp(notification.createdAt)}}</td>
+            <td class="text-sm">{{formatTimestamp(notification.sentAt)}}</td>
+            <td class="text-center">
+              <span class="text-sm">{{notification.retryCount}}/{{notification.maxRetries}}</span>
+            </td>
+            <td class="text-sm">{{getRelatedEntityDisplay(notification)}}</td>
+            <td>
+              <div class="flex gap-1">
+                <button 
+                  *ngIf="canRetry(notification)"
+                  class="btn btn-sm btn-primary"
+                  (click)="retryFailedEmail(notification)"
+                  title="Retry failed email">
+                  <i class="icon-refresh"></i>
+                </button>
+                <button 
+                  class="btn btn-sm btn-secondary"
+                  title="View details">
+                  <i class="icon-eye"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="filteredNotifications.length === 0">
+            <td colspan="9" class="text-center py-8 text-muted">
+              No email notifications found
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="card-footer" *ngIf="totalPages > 1">
+      <div class="flex justify-between items-center">
+        <span class="text-sm text-muted">
+          Page {{currentPage}} of {{totalPages}}
+        </span>
+        <div class="flex gap-1">
+          <button 
+            class="btn btn-sm btn-secondary" 
+            (click)="changePage(1)"
+            [disabled]="currentPage === 1">
+            First
+          </button>
+          <button 
+            class="btn btn-sm btn-secondary" 
+            (click)="changePage(currentPage - 1)"
+            [disabled]="currentPage === 1">
+            Previous
+          </button>
+          
+          <button 
+            *ngFor="let page of getPageNumbers()"
+            class="btn btn-sm"
+            [ngClass]="page === currentPage ? 'btn-primary' : 'btn-secondary'"
+            (click)="changePage(page)">
+            {{page}}
+          </button>
+          
+          <button 
+            class="btn btn-sm btn-secondary" 
+            (click)="changePage(currentPage + 1)"
+            [disabled]="currentPage === totalPages">
+            Next
+          </button>
+          <button 
+            class="btn btn-sm btn-secondary" 
+            (click)="changePage(totalPages)"
+            [disabled]="currentPage === totalPages">
+            Last
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

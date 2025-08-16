@@ -1,0 +1,44 @@
+<div class="layout dashboard collapse-lg">
+  <aside>
+    <div class="sidebar">
+      <section class="flex flex-center">
+        <img src="images/default-logo.png" alt="Intellilien" class="text-center">
+      </section>
+      <section data-navigation>
+        <br>
+        <header class="text-muted">DASHBOARD</header>
+        <ul>
+          <li tabindex="0">
+            <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="flex">Dashboard</a>
+          </li>
+        </ul>
+        <br><br>
+        <header class="text-muted">LOAN MONITORING</header>
+        <ul>
+          <li tabindex="0">
+            <a routerLink="/loans-monitoring" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="flex">Trade Finance Loans</a>
+          </li>
+        </ul>
+        <br><br>
+        <header class="text-muted">SUPPORT</header>
+        <ul>
+          <li tabindex="0">
+            <a href="#" class="flex">Settings</a>
+          </li>
+          <li tabindex="0">
+            <a href="#" class="flex">Help</a>
+          </li>
+        </ul>
+      </section>
+      <section class="p-3">
+        <span class="text-small">Intellilien v1.0</span>
+      </section>
+    </div>
+  </aside>
+  <main id="main">
+    <app-topbar></app-topbar>
+    <div class="bg-grey-light m-3 mt-0 min-height-100 p-4">
+      <router-outlet />
+    </div>
+  </main>
+</div>

@@ -1,0 +1,232 @@
+<div>
+    <h2 class="heading-2-medium text-grey-dark">User Management</h2>
+    <br><br>
+    <div>
+        <!-- Success/Error Messages -->
+        <div *ngIf="success" class="alert alert-success no-wrap flex flex-start flex-align-start gap-3">
+            <span class="u-icon u-icon-24 text-success-normal">o-check-circle</span>
+            <div class="flex no-wrap gap-2 flex-align-start width-100">
+                <div>
+                    <span class="title">Success</span>
+                    {{ success }}
+                </div>
+                <span class="u-icon u-icon-24 pointer text-success-normal" (click)="clearMessages()">multiply</span>
+            </div>
+        </div>
+
+        <div *ngIf="error" class="alert alert-warning no-wrap flex flex-start flex-align-start gap-3">
+            <span class="u-icon u-icon-24 text-warning-normal">o-info-triangle</span>
+            <div class="flex no-wrap gap-2 flex-align-start width-100">
+                <div>
+                    <span class="title">Error</span>
+                    {{ error }}
+                </div>
+                <span class="u-icon u-icon-24 pointer text-warning-normal" (click)="clearMessages()">multiply</span>
+            </div>
+        </div>
+
+        <!-- Header Actions -->
+        <div class="mt-3 flex-row" style="align-items: end;">
+            <div class="gap-4 flex-row" style="align-items: end;">
+                <button
+                    class="button-large"
+                    style="height: 48px;"
+                    (click)="navigateToInviteUser()"
+                    [disabled]="usersResource.isLoading()">
+                    <span class="u-icon u-icon-24">plus</span>
+                    <br>
+                    <span>Invite User</span>
+                </button>
+            </div>
+        </div>
+
+        <br><br>
+
+        <!-- Search Section -->
+        <div style="height: 48px; justify-content: end;" class="flex-row">
+            <input 
+                type="text" 
+                placeholder="Search users..." 
+                (keyup)="onSearch($event)" 
+                id="user_search" 
+                class="bg-transparent" 
+                style="width: auto;"
+                [value]="searchSignal()">
+        </div>
+
+        <br><br>
+
+        <!-- ✨ Resource API Loading State -->
+        @if (usersResource.isLoading()) {
+          <app-loading-spinner 
+            text="Loading users..." 
+            size="large" 
+            layout="full-page">
+          </app-loading-spinner>
+        }
+
+        <!-- ✨ Resource API Error State -->
+        @if (usersResource.error()) {
+          <div class="alert alert-warning no-wrap flex flex-start flex-align-start gap-3">
+            <span class="u-icon u-icon-24 text-warning-normal">o-info-triangle</span>
+            <div class="flex no-wrap gap-2 flex-align-start width-100">
+              <div>
+                <span class="title">Error Loading Users</span>
+                {{ usersResource.error() }}
+              </div>
+              <button class="button-small" (click)="usersResource.reload()">
+                <span class="u-icon u-icon-16">refresh</span>
+                Retry
+              </button>
+            </div>
+          </div>
+        }
+
+        <!-- Users Table -->
+        @if (!usersResource.isLoading() && users().length > 0) {
+        <div class="mt-3" style="overflow-y: hidden;">
+            <div class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="text-align: left;">User</th>
+                            <th style="text-align: left;">Organization</th>
+                            <th style="text-align: left;">Role</th>
+                            <th style="text-align: left;">Status</th>
+                            <th style="text-align: left;">Created</th>
+                            <th style="text-align: center;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (user of users(); track user.id) {
+                            <tr>
+                                <td>
+                                    <div class="flex-column">
+                                        <span class="text-bold">{{ user.full_name }}</span>
+                                        <span class="text-small text-grey-normal">{{ user.email }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="text-medium">{{ user.organization_name }}</span>
+                                </td>
+                                <td>
+                                    <span class="chip chip-small chip-info">
+                                        {{ user.role_name || 'Unknown' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="pill" 
+                                          [class.success]="user.is_active && !isPendingUser(user)" 
+                                          [class.warning]="isPendingUser(user)" 
+                                          [class.error]="!user.is_active && !isPendingUser(user)">
+                                        {{ getUserStatusText(user) }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="text-small text-grey-normal">{{ formatDate(user.created_at) }}</span>
+                                </td>
+                                <td style="text-align: center;">
+                                    <div class="flex-row gap-2" style="justify-content: center;">
+                                        <!-- Resend invitation for pending users -->
+                                        @if (isPendingUser(user)) {
+                                            <button
+                                                class="button-small outlined"
+                                                (click)="resendInvitation(user)"
+                                                [disabled]="isActionLoading('resend', user.id)"
+                                                title="Resend invitation">
+                                                <span class="u-icon u-icon-16">o-mail</span>
+                                                Resend
+                                            </button>
+                                        }
+                                        
+                                        <!-- Activate/Deactivate for existing users -->
+                                        @if (!isPendingUser(user) && !user.is_active) {
+                                            <button
+                                                class="button-small outlined"
+                                                (click)="activateUser(user)"
+                                                [disabled]="isActionLoading('activate', user.id)"
+                                                title="Activate user">
+                                                <span class="u-icon u-icon-16">o-check</span>
+                                                Activate
+                                            </button>
+                                        }
+                                        
+                                        @if (!isPendingUser(user) && user.is_active && user.email !== currentUser?.email) {
+                                            <button
+                                                class="button-small flat grey"
+                                                (click)="deactivateUser(user)"
+                                                [disabled]="isActionLoading('deactivate', user.id)"
+                                                title="Deactivate user">
+                                                <span class="u-icon u-icon-16">o-x</span>
+                                            </button>
+                                        }
+                                        
+                                        <!-- Self indicator -->
+                                        @if (user.email === currentUser?.email) {
+                                            <span 
+                                                class="text-small text-grey-500"
+                                                title="This is your account"
+                                                style="font-style: italic;">
+                                                (You)
+                                            </span>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        }
+
+        <!-- ✨ Resource API Empty State -->
+        @if (!usersResource.isLoading() && users().length === 0) {
+        <div class="text-center p-3 text-grey-normal" style="background-color: #f8f8f8;">
+            @if (searchSignal()) {
+                <div>
+                    No users match your search criteria. Try adjusting your search terms.
+                </div>
+            } @else {
+                <div>
+                    No users found. Get started by inviting your first user.
+                    <br><br>
+                    <button
+                        class="button-medium"
+                        (click)="navigateToInviteUser()">
+                        <span class="u-icon u-icon-16">plus</span>
+                        Invite User
+                    </button>
+                </div>
+            }
+        </div>
+        }
+
+        <!-- ✨ Pagination with Resource API -->
+        @if (users().length > 0 && pagination().pages > 1) {
+        <div class="mt-4 flex-row flex-center gap-2">
+            <button 
+                class="button-small outlined" 
+                (click)="previousPage()" 
+                [disabled]="pageSignal() === 1">
+                <span class="u-icon u-icon-16">o-chevron-left</span>
+                Previous
+            </button>
+            
+            <span class="text-medium">
+                Page {{ pageSignal() }} of {{ pagination().pages }} ({{ pagination().total }} users)
+            </span>
+            
+            <button 
+                class="button-small outlined" 
+                (click)="nextPage()" 
+                [disabled]="pageSignal() === pagination().pages">
+                <span class="u-icon u-icon-16">o-chevron-right</span>
+                Next
+            </button>
+        </div>
+        }
+    </div>
+
+
+</div>

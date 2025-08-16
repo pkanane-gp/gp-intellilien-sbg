@@ -1,0 +1,210 @@
+<div class="p-horizontal-large flex-column gap-2">
+  <h2 class="text-xlarge text-bold">🔐 Set Up Multi-Factor Authentication (MFA)</h2>
+  <p class="text-base text-gray-600">Enhance your account security with Time-based One-Time Password (TOTP)
+    authentication.</p>
+
+  <!-- Success/Error Messages -->
+  <div *ngIf="success" class="alert alert-success no-wrap flex flex-start flex-align-start gap-3 mb-4">
+    <span class="u-icon u-icon-24 text-success-normal">o-check-circle</span>
+    <div class="flex no-wrap gap-2 flex-align-start width-100">
+      <div>
+        <span class="title">Success</span>
+        {{ success }}
+      </div>
+      <span class="u-icon u-icon-24 pointer text-success-normal" (click)="clearMessages()"
+        (keyup.enter)="clearMessages()" (keyup.space)="clearMessages()" tabindex="0" role="button"
+        aria-label="Close success message">multiply</span>
+    </div>
+  </div>
+
+  <div *ngIf="error" class="alert alert-warning no-wrap flex flex-start flex-align-start gap-3 mb-4">
+    <span class="u-icon u-icon-24 text-warning-normal">o-info-triangle</span>
+    <div class="flex no-wrap gap-2 flex-align-start width-100">
+      <div>
+        <span class="title">Error</span>
+        {{ error }}
+      </div>
+      <span class="u-icon u-icon-24 pointer text-warning-normal" (click)="clearMessages()"
+        (keyup.enter)="clearMessages()" (keyup.space)="clearMessages()" tabindex="0" role="button"
+        aria-label="Close error message">multiply</span>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading && !qrCodeSvg" class="flex flex-center gap-2 p-4">
+    <div class="spinner"></div>
+    <span>Setting up MFA enrollment...</span>
+  </div>
+
+  <!-- MFA Setup Stepper -->
+  <div *ngIf="!loading || qrCodeSvg">
+    <app-steps [active]="currentStep">
+      <div *appStep="'Download App'" data-step-content="Step 1: Download an authenticator app on your device.">
+        <!-- Content for Step 1: Download App -->
+      </div>
+      <div *appStep="'Scan QR Code'" data-step-content="Step 2: Add your account to the authenticator app.">
+        <!-- Content for Step 2: Scan QR Code -->
+      </div>
+      <div *appStep="'Verify Setup'" data-step-content="Step 3: Verify your setup with a 6-digit code.">
+        <!-- Content for Step 3: Verify Setup -->
+      </div>
+    </app-steps>
+
+    <!-- Form Content Area: Switches based on currentStep -->
+    <div [ngSwitch]="currentStep" *ngIf="!success">
+      <!-- STEP 1: Download Authenticator App -->
+      <div *ngSwitchCase="0">
+        <div class="flex-column gap-2">
+          <h3 class="text-large text-bold">📱 Download an Authenticator App</h3>
+          <p class="text-base">If you don't have one already, download one of these popular authenticator apps:</p>
+
+          <div class="app-recommendations grid grid-cols-2 gap-2">
+            <div class="app-item bordered-box p-3 text-center">
+              <div class="text-2xl mb-2">📱</div>
+              <div class="text-bold">Google Authenticator</div>
+              <div class="text-small text-gray-600">iOS & Android</div>
+            </div>
+            <div class="app-item bordered-box p-3 text-center">
+              <div class="text-2xl mb-2">🔑</div>
+              <div class="text-bold">Authy</div>
+              <div class="text-small text-gray-600">iOS, Android & Desktop</div>
+            </div>
+            <div class="app-item bordered-box p-3 text-center">
+              <div class="text-2xl mb-2">🛡️</div>
+              <div class="text-bold">Microsoft Authenticator</div>
+              <div class="text-small text-gray-600">iOS & Android</div>
+            </div>
+            <div class="app-item bordered-box p-3 text-center">
+              <div class="text-2xl mb-2">🔒</div>
+              <div class="text-bold">1Password</div>
+              <div class="text-small text-gray-600">Premium features</div>
+            </div>
+          </div>
+
+          <div class="alert alert-info mt-3">
+            <span class="u-icon u-icon-16 text-info-normal">o-info-circle</span>
+            <span class="ml-2">Choose any TOTP-compatible authenticator app. All major apps work the same way.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: Scan QR Code -->
+      <div *ngSwitchCase="1">
+        <div class="flex-column gap-2">
+          <h3 class="text-large text-bold">📷 Add Your Account</h3>
+          <p class="text-base">Choose one of the following methods to add your account:</p>
+
+          <!-- QR Code Method -->
+          <div class="setup-method bordered-box p-4" *ngIf="qrCodeSvg">
+            <h4 class="text-medium text-bold mb-2">Method A: Scan QR Code (Recommended)</h4>
+            <div class="qr-code-container text-center">
+              <div class="qr-code-wrapper inline-block p-4 bg-white border-2 border-gray-200 rounded-lg"
+                [innerHTML]="qrCodeSvg"></div>
+              <p class="text-small text-gray-600 mt-2">Open your authenticator app and scan this QR code</p>
+            </div>
+          </div>
+
+          <!-- Manual Entry Method -->
+          <div class="setup-method bordered-box p-4" *ngIf="secret">
+            <h4 class="text-medium text-bold mb-2">Method B: Manual Entry</h4>
+            <p class="text-small text-gray-600 mb-2">If you can't scan the QR code, manually enter this secret key:</p>
+            <div class="secret-container">
+              <div
+                class="secret-key flex items-center gap-2 p-3 bg-gray-50 border border-gray-200 rounded font-mono text-sm">
+                <code class="flex-1 break-all">{{ secret }}</code>
+                <button type="button" class="btn-copy p-2 hover:bg-gray-200 rounded transition-colors"
+                  (click)="copySecret()" [title]="secretCopied ? 'Copied!' : 'Copy to clipboard'">
+                  <span class="u-icon u-icon-16" [class]="secretCopied ? 'o-check' : 'o-copy'"></span>
+                </button>
+              </div>
+              <div class="text-small text-gray-600 mt-2">
+                <strong>Account:</strong> GP Brokerage BackOffice<br>
+                <strong>Type:</strong> Time-based (TOTP)
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-warning mt-3">
+            <span class="u-icon u-icon-16 text-warning-normal">o-info-triangle</span>
+            <span class="ml-2">Keep your secret key secure. Don't share it with anyone.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: Verify Setup -->
+      <div *ngSwitchCase="2">
+        <div class="flex-column gap-2">
+          <h3 class="text-large text-bold">🔐 Verify Your Setup</h3>
+          <p class="text-base">Enter the 6-digit code from your authenticator app to complete setup:</p>
+
+          <form [formGroup]="mfaSetupForm" (ngSubmit)="onSubmit()" class="flex-column gap-2">
+            <div class="form-field">
+              <label class="label" for="code">Verification Code</label>
+              <input type="text" id="code" formControlName="code"
+                class="bordered-box text-center font-mono text-xl tracking-widest" placeholder="000000" maxlength="6"
+                autocomplete="one-time-code" style="letter-spacing: 0.5rem;" />
+              <div *ngIf="mfaSetupForm.get('code')?.invalid && mfaSetupForm.get('code')?.touched"
+                class="text-error-normal text-small mt-1">
+                Please enter a valid 6-digit code from your authenticator app.
+              </div>
+              <p class="text-small text-gray-600 mt-1">
+                💡 The code changes every 30 seconds. Make sure to enter the current code.
+              </p>
+            </div>
+          </form>
+
+          <!-- Security Notice -->
+          <div class="alert alert-info mt-4">
+            <div class="flex flex-start gap-3">
+              <span class="u-icon u-icon-16 text-info-normal">o-shield-check</span>
+              <div class="flex-column gap-1">
+                <div class="text-bold">Important Security Information</div>
+                <ul class="text-small list-disc list-inside space-y-1">
+                  <li>Keep your authenticator app secure and backed up</li>
+                  <li>You'll need your authenticator app every time you log in</li>
+                  <li>Contact your administrator if you lose access to your authenticator</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success State -->
+    <div class="success-state text-center p-6" *ngIf="success">
+      <div class="text-6xl mb-4">✅</div>
+      <h3 class="text-large text-bold text-success-normal mb-2">MFA Successfully Enabled!</h3>
+      <p class="text-base text-gray-600 mb-4">Your account is now protected with multi-factor authentication.</p>
+      <div class="alert alert-success text-left">
+        <div class="flex flex-start gap-3">
+          <span class="u-icon u-icon-16 text-success-normal">o-check-circle</span>
+          <div class="flex-column gap-1">
+            <div class="text-bold">What happens next?</div>
+            <ul class="text-small list-disc list-inside space-y-1">
+              <li>You'll be prompted for an MFA code every time you log in</li>
+              <li>Keep your authenticator app accessible on your device</li>
+              <li>You can manage MFA settings in your account preferences</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stepper Buttons -->
+    <div class="stepper-buttons flex-row gap-1 mt-4" *ngIf="!success">
+      <button type="button" class="outlined" (click)="prevStep()" [disabled]="currentStep === 0">
+        Previous
+      </button>
+      <button type="button" (click)="nextStep()" *ngIf="currentStep < stepTitles.length - 1">
+        Next
+      </button>
+      <button type="button" (click)="onSubmit()" *ngIf="currentStep === stepTitles.length - 1"
+        [disabled]="mfaSetupForm.invalid || loading">
+        <span *ngIf="loading" class="spinner mr-2"></span>
+        <span *ngIf="!loading">🔐 Enable MFA</span>
+        <span *ngIf="loading">Verifying...</span>
+      </button>
+    </div>
+  </div>
+</div>

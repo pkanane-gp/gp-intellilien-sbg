@@ -1,0 +1,94 @@
+/* MFA Setup Component - iCollect Design System */
+
+/* App recommendations grid - responsive layout */
+.app-recommendations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 768px) {
+  .app-recommendations {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* QR Code styling */
+.qr-code-wrapper {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Secret key container */
+.secret-key {
+  font-family: 'Courier New', monospace;
+  word-break: break-all;
+}
+
+.btn-copy {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.btn-copy:hover {
+  background-color: rgba(0, 0, 0, 0.1);
+}
+
+/* Verification input styling */
+.verification-input {
+  font-family: 'Courier New', monospace;
+  font-size: 1.5rem;
+  text-align: center;
+  letter-spacing: 0.5rem;
+  padding: 1rem;
+  max-width: 300px;
+  margin: 0 auto;
+  display: block;
+}
+
+.verification-input:focus {
+  border-color: var(--primary-color, #007bff);
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Spinner animation */
+.spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid var(--primary-color, #007bff);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Success state styling */
+.success-state {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .verification-input {
+    font-size: 1.2rem;
+    letter-spacing: 0.3rem;
+  }
+  
+  .stepper-buttons {
+    flex-direction: column;
+  }
+  
+  .stepper-buttons button {
+    width: 100%;
+  }
+}

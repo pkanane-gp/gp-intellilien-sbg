@@ -1,0 +1,55 @@
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="nav-brand">
+      <h2>Intellilien</h2>
+      <span class="nav-subtitle">Loan Management</span>
+    </div>
+
+    <button class="mobile-menu-btn" (click)="toggleMenu()" [class.active]="isMenuOpen">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <div class="nav-menu" [class.active]="isMenuOpen">
+      <a routerLink="/dashboard" 
+         routerLinkActive="active"
+         class="nav-link"
+         (click)="closeMenu()">
+        <span class="nav-icon">📊</span>
+        Dashboard
+      </a>
+      
+      <a routerLink="/loans-monitoring" 
+         routerLinkActive="active"
+         class="nav-link"
+         (click)="closeMenu()">
+        <span class="nav-icon">🔍</span>
+        Loans Monitoring
+      </a>
+      
+      <a routerLink="/email-notifications" 
+         routerLinkActive="active"
+         class="nav-link"
+         (click)="closeMenu()">
+        <span class="nav-icon">📧</span>
+        Email Notifications
+      </a>
+      
+      <a routerLink="/audit-trails" 
+         routerLinkActive="active"
+         class="nav-link"
+         (click)="closeMenu()">
+        <span class="nav-icon">📋</span>
+        Audit Trails
+      </a>
+
+      <div class="nav-user">
+        <div class="user-info">
+          <span class="user-icon">👤</span>
+          <span class="user-name">Admin User</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>

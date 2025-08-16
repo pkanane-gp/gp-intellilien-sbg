@@ -1,0 +1,108 @@
+/* icollect Progress Bar - Exact Design */
+
+.progress-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 2rem 0;
+  gap: 0;
+}
+
+.progress-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  flex: 1;
+  max-width: 200px;
+}
+
+.step-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #E5E7EB;
+  color: #9CA3AF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 2;
+}
+
+.progress-step.completed .step-circle {
+  background-color: #10B981;
+  color: white;
+}
+
+.progress-step.active .step-circle {
+  background-color: #3B82F6;
+  color: white;
+}
+
+.step-label {
+  font-size: 12px;
+  color: #9CA3AF;
+  text-align: center;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.progress-step.completed .step-label {
+  color: #10B981;
+}
+
+.progress-step.active .step-label {
+  color: #3B82F6;
+  font-weight: 600;
+}
+
+.step-line {
+  position: absolute;
+  top: 16px;
+  left: calc(50% + 16px);
+  right: calc(-50% + 16px);
+  height: 2px;
+  background-color: #E5E7EB;
+  z-index: 1;
+}
+
+.step-line.completed {
+  background-color: #3B82F6;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .progress-bar {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .progress-step {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    max-width: none;
+    align-items: center;
+  }
+
+  .step-circle {
+    margin-right: 12px;
+    margin-bottom: 0;
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+
+  .step-label {
+    text-align: left;
+    white-space: normal;
+  }
+
+  .step-line {
+    display: none;
+  }
+}

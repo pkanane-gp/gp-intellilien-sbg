@@ -1,0 +1,104 @@
+<div class="dashboard-container">
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <div class="dashboard-grid">
+      
+      <!-- Welcome Card -->
+      <div class="dashboard-card welcome-card">
+        <div class="card-header">
+          <span class="u-icon u-icon-24">o-chart</span>
+          <h2 class="heading-4-bold">Welcome Back!</h2>
+        </div>
+        <div class="card-content">
+          <p class="base-regular">
+            You're successfully logged in to GP Brokerage BackOffice. 
+            Use the navigation cards below to access different areas of the platform.
+          </p>
+          <div class="time-display">
+            <span class="base-small text-muted">Current time: {{ currentTime | date:'medium' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="dashboard-card">
+        <div class="card-header">
+          <span class="u-icon u-icon-24">o-bank</span>
+          <h3 class="heading-5-bold">Organizations</h3>
+        </div>
+        <div class="card-content">
+          <p class="base-regular">Manage brokerage organizations and their configurations.</p>
+          <button class="button-small" (click)="navigateTo('/organizations')">
+            View Organizations
+          </button>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <div class="card-header">
+          <span class="u-icon u-icon-24">o-call</span>
+          <h3 class="heading-5-bold">User Management</h3>
+        </div>
+        <div class="card-content">
+          <p class="base-regular">Manage users, roles, and permissions across organizations.</p>
+          <button class="button-small" (click)="navigateTo('/users')">
+            Manage Users
+          </button>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <div class="card-header">
+          <span class="u-icon u-icon-24">o-arrow-up</span>
+          <h3 class="heading-5-bold">Onboard Brokerage</h3>
+        </div>
+        <div class="card-content">
+          <p class="base-regular">Set up new brokerage organizations with role-based access.</p>
+          <button class="button-small" (click)="navigateTo('/onboard-brokerage')">
+            Start Onboarding
+          </button>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <div class="card-header">
+          <span class="u-icon u-icon-24">o-chart</span>
+          <h3 class="heading-5-bold">Audit Trails</h3>
+        </div>
+        <div class="card-content">
+          <p class="base-regular">View system activity logs and audit trails.</p>
+          <button class="button-small" (click)="navigateTo('/audit-trails')">
+            View Audit Trails
+          </button>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <div class="card-header">
+          <span class="u-icon u-icon-24">o-refresh</span>
+          <h3 class="heading-5-bold">Settings</h3>
+        </div>
+        <div class="card-content">
+          <p class="base-regular">Configure system settings and preferences.</p>
+          <button class="button-small" (click)="navigateTo('/settings')">
+            Open Settings
+          </button>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <div class="card-header">
+          <span class="u-icon u-icon-24">o-expand</span>
+          <h3 class="heading-5-bold">System Test</h3>
+        </div>
+        <div class="card-content">
+          <p class="base-regular">Test system functionality and API endpoints.</p>
+          <button class="button-small" (click)="navigateTo('/test-system')">
+            Run Tests
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>

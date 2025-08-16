@@ -1,0 +1,12 @@
+<div class="stepper-container width-max">
+    <div class="progressbar">
+        @for (step of steps; track step; let i = $index) {
+        <div class="step-item" [class.active]="i === activeIndex" [class.done]="i < activeIndex">
+            <div class="progress-count">
+                <span>{{ step.title }}</span>
+            </div>
+            <p class="progress-label">{{ step.content }}</p>
+        </div>
+        }
+    </div>
+</div>

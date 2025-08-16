@@ -1,0 +1,1420 @@
+<div class="layout grid gap-4">
+    <h1 class="heading-1-medium text-grey-dark">
+      Transactions Till
+      @for (crumb of breadcrumbs; track crumb; let i = $index; let last = $last) {
+        <span> / </span>
+        <span [class.text-grey-light-active]="last">{{ crumb }}</span>
+      }
+    </h1>
+    <div>
+        <app-tabs>
+            <app-tab title="Perform a Transaction">
+                <div class="layout grid gap-4" id="transactions-till">
+                  <div class="overflow-y-auto no-scrollbar">
+                    <app-steps [active]="currentStep">
+                      <div name="x-step" title="1">Select a merchant</div>
+                      <div name="x-step" title="2">Select payment</div>
+                      <div name="x-step" title="3">Prepare transaction</div>
+                      <div name="x-step" title="4">Payer information</div>
+                      <div name="x-step" title="5">Review transaction</div>
+                      <div name="x-step" title="6">Payment method</div>
+                    </app-steps>
+                  </div>
+                  <div class="width-60 p-horizontal-large" *ngIf="currentStep === 0">
+                    <div class="width-500px grid gap-5">
+                      <div>
+                        <label for="merchant">Merchant</label>
+                        <app-select 
+                          [options]="merchantDropdownOptions" 
+                          [(selectedValue)]="selectedMerchant"
+                          [attributes]="merchantDropdownAttributes"
+                          [loading]="isFetchingMerchant"
+                          [isValid]="isMerchantValid">
+                        </app-select>
+                      </div>
+                      <div class="ml-auto">
+                        <button class="width-max button-small" [attr.aria-busy]="isFetchingPayment || isFetchingMerchantLabels || isFetchingSubsidiaries" (click)="nextStep()">Next</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="width-60 p-horizontal-large" *ngIf="currentStep === 1">
+                    <div class="width-500px grid gap-5">
+                      <div>
+                        <label for="payment">Select payment</label>
+                        <app-select 
+                          [options]="paymentDropdownOptions" 
+                          [(selectedValue)]="selectedPayment"
+                          [attributes]="paymentDropdownAttributes"
+                          [loading]="isFetchingPayment"
+                          [isValid]="isPaymentValid">
+                        </app-select>
+                      </div>
+                      <div class="ml-auto">
+                        <div class="flex gap-3">
+                          <button class="width-max outlined button-small" (click)="prevStep()">Previous</button>
+                          <button class="width-max button-small" [attr.aria-busy]="isFetchingSubsidiaries" (click)="nextStep()">Next</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="width-100 p-horizontal-large transaction-area" *ngIf="currentStep === 2">
+                    <div class="width-100 grid gap-4">
+                      <div class="grid gap-2" [formGroup]="transactionsForm">
+                        <div class="flex">
+                          <!-- <div class="expand-icon d-none" [class.active]="isExpanded" (click)="toggleExpand()">
+                            <span class="u-icon">o-expand</span>
+                          </div> -->
+                          <span></span>
+                          <button style="background-color: unset;" class="flat width-max {{ transactions.length >= transactionsMaxCount ? 'button-disabled' : '' }}" (click)="addTransaction()">
+                            <span class="u-icon">plus</span>
+                            Prepare another transaction
+                          </button>
+                        </div>
+                        <div class="detail-container" id="detail-container" formArrayName="transactions" [class.expand]="isExpanded">
+                          @for (item of transactions.controls; track item; let i = $index) {
+                            <details open="{{ i === 0 }}" class="{{ i === (transactions.length - 1) ? 'no-borders' : '' }}">
+                              <summary>
+                                <b class="text-bold">Transaction #{{ i + 1 }}</b>
+                                <span class="closed">
+                                  <span class="u-icon u-icon-16">o-chevron-down</span>
+                                </span>
+                                <span class="opened">
+                                  <span class="u-icon u-icon-16">o-chevron-up</span>
+                                </span>
+                              </summary>
+                              <div class="grid gap-2">
+                                @if (i !== 0) {
+                                  <button class="flat grey ml-auto button-medium " (click)="openDeleteTransactionPopup('#delete-transaction-popup', i)">
+                                    <span class="u-icon">o-bin</span>
+                                    Delete
+                                  </button>
+                                }
+                                @if (targetPayment.paymentFlow === "LOOKUP" || targetPayment.paymentFlow === "PETRA") {
+                                  <div class="width-600px grid gap-3" [formGroupName]="i">
+                                    @if (merchantLabels?.accountNumber?.showToTeller) {
+                                      <div>
+                                        <div class="form-row">
+                                          <label for="account-id-{{i}}">{{ merchantLabels?.accountNumber?.alias }}</label>
+                                          <div class="gap-3" [class.grid-7-3]="targetPayment.enableLookup">
+                                            <input type="text" formControlName="accountNumber" id="account-id-{{i}}" (input)="onAccountNumberChange(i)" [class.input-error]="isFieldInvalid(i, 'accountNumber')">
+                                            @if (targetPayment.enableLookup) {
+                                              <button class="outlined" (click)="findByAccountNumber(i)" [attr.aria-busy]="lookupAccountLoadingStates.get(i)">Find</button>
+                                            }
+                                          </div>
+                                        </div>
+                                        @if (isFieldInvalid(i, 'accountNumber')) {
+                                          @if (getFieldError(i, 'accountNumber', 'required')) {
+                                            <span class="text-small text-error-normal">{{ merchantLabels?.accountNumber?.alias || 'Account number' }} is required</span>
+                                          }
+                                          @if (getFieldError(i, 'accountNumber', 'invalidAccountNumber')) {
+                                            <span class="text-small text-error-normal">Invalid {{ merchantLabels?.accountNumber?.alias || 'account number' }} format</span>
+                                          }
+                                        }
+                                      </div>
+                                    }
+                                    @if (merchantLabels?.accountName?.showToTeller) {
+                                      <div>
+                                        <div class="form-row">
+                                          <label for="account-name-{{i}}">{{ merchantLabels?.accountName?.alias }}</label>
+                                          <input type="text" id="account-name-{{i}}" [readonly]="targetPayment.enableLookup" [class.disabled]="targetPayment.enableLookup" formControlName="accountName" [class.input-error]="isFieldInvalid(i, 'accountName')">
+                                        </div>
+                                        @if (isFieldInvalid(i, 'accountName')) {
+                                          @if (getFieldError(i, 'accountName', 'required')) {
+                                            <span class="text-small text-error-normal">{{ merchantLabels?.accountName?.alias || 'Account name' }} is required</span>
+                                          }
+                                        }
+                                      </div>
+                                    }
+                                    @if (targetPayment.enableLookup) {
+                                      <div>
+                                        <div class="form-row">
+                                          <label for="description-{{i}}">Description</label>
+                                          <input type="text" id="description-{{i}}" [readonly]="targetPayment.enableLookup" class="disabled" formControlName="description" [class.input-error]="isFieldInvalid(i, 'description')">
+                                        </div>
+                                        @if (isFieldInvalid(i, 'description')) {
+                                          @if (getFieldError(i, 'description', 'required')) {
+                                            <span class="text-small text-error-normal">Description is required</span>
+                                          }
+                                        }
+                                      </div>
+                                    }
+                                    @if (targetPayment.enableLookup) {
+                                      @if (merchantLabels?.amountDue?.showToTeller) {
+                                        <div>
+                                          <div class="form-row">
+                                            <label for="account-due-{{i}}">{{ merchantLabels?.amountDue?.alias }}</label>
+                                            <div class="grid-2-8">
+                                              <div>
+                                                <app-select 
+                                                  [options]="currencyDropdownOptions" 
+                                                  [(selectedValue)]="defaultCurrency"
+                                                  [attributes]="currencyDropdownAttributes"
+                                                  [loading]="false"
+                                                  [isValid]="false">
+                                                </app-select>
+                                              </div>
+                                              <input type="text" id="account-due-{{i}}" class="disabled" [readonly]="targetPayment.enableLookup" formControlName="amountDue" [class.input-error]="isFieldInvalid(i, 'amountDue')">
+                                            </div>
+                                          </div>
+                                          @if (isFieldInvalid(i, 'amountDue')) {
+                                            @if (getFieldError(i, 'amountDue', 'required')) {
+                                              <span class="text-small text-error-normal">{{ merchantLabels?.amountDue?.alias || 'Amount due' }} is required</span>
+                                            }
+                                          }
+                                          <!-- Lookup item breakdown -->
+                                          <div class="mt-3 small-table">
+                                            @if ((lookupAccountResponses.get(i)?.items?.length ?? 0) > 0) {
+                                              <x-table [attr.options]="stringify({
+                                                'type': 'stripped',
+                                                'columns': [
+                                                  { 'field': 'name', 'header': 'Name' },
+                                                  { 'field': 'amount', 'header': 'Amount' }
+                                                ],
+                                                'rows': lookupAccountResponses.get(i)?.items || [],
+                                                'pagination': {
+                                                  'paginationType': 'client',
+                                                  'numberPerPage': 10,
+                                                },
+                                                'config': {
+                                                  'showTableHeader': true,
+                                                  'showTableFooter': false,
+                                                }
+                                              })">
+                                              </x-table>
+                                            }
+                                          </div>
+                                        </div>
+                                      }
+                                    }
+                                    <div>
+                                      <div class="form-row">
+                                        <label for="account-pay-{{i}}">{{ merchantLabels?.amountPaid?.alias }}</label>
+                                        <div class="grid-2-8">
+                                          <div>
+                                            <app-select 
+                                              [options]="currencyDropdownOptions" 
+                                              [(selectedValue)]="defaultCurrency"
+                                              [attributes]="currencyDropdownAttributes"
+                                              [loading]="false"
+                                              [isValid]="false">
+                                            </app-select>
+                                          </div>
+                                          <input type="text" id="account-pay-{{i}}" formControlName="amountPaid" [class.input-error]="isFieldInvalid(i, 'amountPaid')">
+                                        </div>
+                                      </div>
+                                      <div class="grid mt-1">
+                                        @if (item?.errors && (item?.get('amountPaid')?.touched || item?.get('amountPaid')?.dirty)) {
+                                          @if (item?.errors?.['amountPaidInvalid']) {
+                                            <span class="text-small text-error-normal">{{ item?.errors?.['amountPaidInvalid'] }}</span>
+                                          }
+                                          @if (item?.errors?.['amountPaidMismatch']) {
+                                            <span class="text-small text-error-normal">{{ item?.errors?.['amountPaidMismatch'] }}</span>
+                                          }
+                                          @if (item?.errors?.['amountTooLow']) {
+                                            <span class="text-small text-error-normal">{{ item?.errors?.['amountTooLow'] }}</span>
+                                          }
+                                          @if (item?.errors?.['minimumNotMet']) {
+                                            <span class="text-small text-error-normal">{{ item?.errors?.['minimumNotMet'] }}</span>
+                                          }
+                                          @if (item?.errors?.['overPayment']) {
+                                            <span class="text-small text-error-normal">{{ item?.errors?.['overPayment'] }}</span>
+                                          }
+                                        }
+                                      </div>
+                                    </div>
+  
+                                    <!-- Optional Fields -->
+                                    <div formGroupName="options" class="grid gap-3">
+                                      @if (targetPayment.enableLookup) {  
+                                        @if (merchantLabels?.options?.lookup?.optionalField1?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-1">{{ merchantLabels?.options?.lookup?.optionalField1?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-1" formControlName="optionalField1" [class.input-error]="isFieldInvalid(i, 'options.optionalField1')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField1')) {
+                                              @if (getFieldError(i, 'options.optionalField1', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.lookup?.optionalField1?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        @if (merchantLabels?.options?.lookup?.optionalField2?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-2">{{ merchantLabels?.options?.lookup?.optionalField2?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-2" formControlName="optionalField2" [class.input-error]="isFieldInvalid(i, 'options.optionalField2')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField2')) {
+                                              @if (getFieldError(i, 'options.optionalField2', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.lookup?.optionalField2?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        @if (merchantLabels?.options?.lookup?.optionalField3?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-3">{{ merchantLabels?.options?.lookup?.optionalField3?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-3" formControlName="optionalField3" [class.input-error]="isFieldInvalid(i, 'options.optionalField3')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField3')) {
+                                              @if (getFieldError(i, 'options.optionalField3', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.lookup?.optionalField3?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        @if (merchantLabels?.options?.lookup?.optionalField4?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-4">{{ merchantLabels?.options?.lookup?.optionalField4?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-4" formControlName="optionalField4" [class.input-error]="isFieldInvalid(i, 'options.optionalField4')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField4')) {
+                                              @if (getFieldError(i, 'options.optionalField4', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.lookup?.optionalField4?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        @if (merchantLabels?.options?.lookup?.optionalField5?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-5">{{ merchantLabels?.options?.lookup?.optionalField5?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-5" formControlName="optionalField5" [class.input-error]="isFieldInvalid(i, 'options.optionalField5')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField5')) {
+                                              @if (getFieldError(i, 'options.optionalField5', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.lookup?.optionalField5?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        @if (merchantLabels?.options?.lookup?.optionalField6?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-6">{{ merchantLabels?.options?.lookup?.optionalField6?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-6" formControlName="optionalField6" [class.input-error]="isFieldInvalid(i, 'options.optionalField6')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField6')) {
+                                              @if (getFieldError(i, 'options.optionalField6', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.lookup?.optionalField6?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        @if (merchantLabels?.options?.lookup?.optionalField7?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-7">{{ merchantLabels?.options?.lookup?.optionalField7?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-7" formControlName="optionalField7" [class.input-error]="isFieldInvalid(i, 'options.optionalField7')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField7')) {
+                                              @if (getFieldError(i, 'options.optionalField7', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.lookup?.optionalField7?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        @if (merchantLabels?.options?.lookup?.optionalField8?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-8">{{ merchantLabels?.options?.lookup?.optionalField8?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-8" formControlName="optionalField8" [class.input-error]="isFieldInvalid(i, 'options.optionalField8')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField8')) {
+                                              @if (getFieldError(i, 'options.optionalField8', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.lookup?.optionalField8?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        @if (merchantLabels?.options?.lookup?.optionalField9?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-9">{{ merchantLabels?.options?.lookup?.optionalField9?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-9" formControlName="optionalField9" [class.input-error]="isFieldInvalid(i, 'options.optionalField9')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField9')) {
+                                              @if (getFieldError(i, 'options.optionalField9', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.lookup?.optionalField9?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        @if (merchantLabels?.options?.lookup?.optionalField10?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-10">{{ merchantLabels?.options?.lookup?.optionalField10?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-10" formControlName="optionalField10" [class.input-error]="isFieldInvalid(i, 'options.optionalField10')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField10')) {
+                                              @if (getFieldError(i, 'options.optionalField10', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.lookup?.optionalField10?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                      } @else {
+                                        @if (merchantLabels?.options?.nonLookup?.optionalField1?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-1">{{ merchantLabels?.options?.nonLookup?.optionalField1?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-1" formControlName="optionalField1" [class.input-error]="isFieldInvalid(i, 'options.optionalField1')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField1')) {
+                                              @if (getFieldError(i, 'options.optionalField1', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.nonLookup?.optionalField1?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        @if (merchantLabels?.options?.nonLookup?.optionalField2?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-2">{{ merchantLabels?.options?.nonLookup?.optionalField2?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-2" formControlName="optionalField2" [class.input-error]="isFieldInvalid(i, 'options.optionalField2')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField2')) {
+                                              @if (getFieldError(i, 'options.optionalField2', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.nonLookup?.optionalField2?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        @if (merchantLabels?.options?.nonLookup?.optionalField3?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-3">{{ merchantLabels?.options?.nonLookup?.optionalField3?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-3" formControlName="optionalField3" [class.input-error]="isFieldInvalid(i, 'options.optionalField3')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField3')) {
+                                              @if (getFieldError(i, 'options.optionalField3', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.nonLookup?.optionalField3?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        @if (merchantLabels?.options?.nonLookup?.optionalField4?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-4">{{ merchantLabels?.options?.nonLookup?.optionalField4?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-4" formControlName="optionalField4" [class.input-error]="isFieldInvalid(i, 'options.optionalField4')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField4')) {
+                                              @if (getFieldError(i, 'options.optionalField4', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.nonLookup?.optionalField4?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        @if (merchantLabels?.options?.nonLookup?.optionalField5?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-5">{{ merchantLabels?.options?.nonLookup?.optionalField5?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-5" formControlName="optionalField5" [class.input-error]="isFieldInvalid(i, 'options.optionalField5')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField5')) {
+                                              @if (getFieldError(i, 'options.optionalField5', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.nonLookup?.optionalField5?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        @if (merchantLabels?.options?.nonLookup?.optionalField6?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-6">{{ merchantLabels?.options?.nonLookup?.optionalField6?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-6" formControlName="optionalField6" [class.input-error]="isFieldInvalid(i, 'options.optionalField6')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField6')) {
+                                              @if (getFieldError(i, 'options.optionalField6', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.nonLookup?.optionalField6?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        @if (merchantLabels?.options?.nonLookup?.optionalField7?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-7">{{ merchantLabels?.options?.nonLookup?.optionalField7?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-7" formControlName="optionalField7" [class.input-error]="isFieldInvalid(i, 'options.optionalField7')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField7')) {
+                                              @if (getFieldError(i, 'options.optionalField7', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.nonLookup?.optionalField7?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        @if (merchantLabels?.options?.nonLookup?.optionalField8?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-8">{{ merchantLabels?.options?.nonLookup?.optionalField8?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-8" formControlName="optionalField8" [class.input-error]="isFieldInvalid(i, 'options.optionalField8')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField8')) {
+                                              @if (getFieldError(i, 'options.optionalField8', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.nonLookup?.optionalField8?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        @if (merchantLabels?.options?.nonLookup?.optionalField9?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-9">{{ merchantLabels?.options?.nonLookup?.optionalField9?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-9" formControlName="optionalField9" [class.input-error]="isFieldInvalid(i, 'options.optionalField9')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField9')) {
+                                              @if (getFieldError(i, 'options.optionalField9', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.nonLookup?.optionalField9?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        @if (merchantLabels?.options?.nonLookup?.optionalField10?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="transaction-{{i}}-optional-field-10">{{ merchantLabels?.options?.nonLookup?.optionalField10?.alias }}</label>
+                                              <input type="text" id="transaction-{{i}}-optional-field-10" formControlName="optionalField10" [class.input-error]="isFieldInvalid(i, 'options.optionalField10')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'options.optionalField10')) {
+                                              @if (getFieldError(i, 'options.optionalField10', 'required')) {
+                                                <span class="text-small text-error-normal">{{ merchantLabels?.options?.nonLookup?.optionalField10?.alias }} is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                      }
+                                    </div>
+  
+                                  </div>
+                                }
+                                @if (targetPayment.paymentFlow === "SUBSIDIARIES") {
+                                  <div [formGroupName]="i">
+                                    @if (item.get('subsidiariesFlow')?.value === "LOOKUP") {
+                                      <div class="width-600px grid gap-3">
+                                        @if (merchantLabels?.accountNumber?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="account-id-{{i}}">{{ merchantLabels?.accountNumber?.alias }}</label>
+                                              <input type="text" formControlName="accountNumber" class="disabled" readonly id="account-id-{{i}}" [class.input-error]="isFieldInvalid(i, 'accountNumber')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'accountNumber')) {
+                                              @if (getFieldError(i, 'accountNumber', 'required')) {
+                                                <span class="text-small text-error-normal">Account number is required</span>
+                                              }
+                                              @if (getFieldError(i, 'accountNumber', 'invalidAccountNumber')) {
+                                                <span class="text-small text-error-normal">Invalid account number format</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        @if (merchantLabels?.accountName?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="account-name-{{i}}">{{ merchantLabels?.accountName?.alias }}</label>
+                                              <input type="text" id="account-name-{{i}}" class="disabled" readonly formControlName="accountName" [class.input-error]="isFieldInvalid(i, 'accountName')">
+                                            </div>
+                                            @if (isFieldInvalid(i, 'accountName')) {
+                                              @if (getFieldError(i, 'accountName', 'required')) {
+                                                <span class="text-small text-error-normal">Account name is required</span>
+                                              }
+                                            }
+                                          </div>
+                                        }
+                                        <div>
+                                          <div class="form-row">
+                                            <label for="description-{{i}}">Description</label>
+                                            <input type="text" id="description-{{i}}" class="disabled" readonly formControlName="description" [class.input-error]="isFieldInvalid(i, 'description')">
+                                          </div>
+                                          @if (isFieldInvalid(i, 'description')) {
+                                            @if (getFieldError(i, 'description', 'required')) {
+                                              <span class="text-small text-error-normal">Description is required</span>
+                                            }
+                                          }
+                                        </div>
+                                        @if (merchantLabels?.amountDue?.showToTeller) {
+                                          <div>
+                                            <div class="form-row">
+                                              <label for="account-due-{{i}}">{{ merchantLabels?.amountDue?.alias }}</label>
+                                              <div class="grid-2-8">
+                                                <div>
+                                                  <app-select 
+                                                    [options]="currencyDropdownOptions" 
+                                                    [(selectedValue)]="defaultCurrency"
+                                                    [attributes]="currencyDropdownAttributes"
+                                                    [loading]="false"
+                                                    [isValid]="false">
+                                                  </app-select>
+                                                </div>
+                                                <input type="text" id="account-due-{{i}}" class="disabled" readonly formControlName="amountDue" [class.input-error]="isFieldInvalid(i, 'amountDue')">
+                                              </div>
+                                            </div>
+                                            @if (isFieldInvalid(i, 'amountDue')) {
+                                              @if (getFieldError(i, 'amountDue', 'required')) {
+                                                <span class="text-small text-error-normal">Amount due is required</span>
+                                              }
+                                            }
+                                            <!-- Lookup item breakdown -->
+                                            <div class="mt-3 small-table">
+                                              @if ((lookupAccountResponses.get(i)?.items?.length ?? 0) > 0) {
+                                                <x-table [attr.options]="stringify({
+                                                  'type': 'stripped',
+                                                  'columns': [
+                                                    { 'field': 'name', 'header': 'Name' },
+                                                    { 'field': 'amount', 'header': 'Amount' }
+                                                  ],
+                                                  'rows': lookupAccountResponses.get(i)?.items || [],
+                                                  'pagination': {
+                                                    'paginationType': 'client',
+                                                    'numberPerPage': 10,
+                                                  },
+                                                  'config': {
+                                                    'showTableHeader': true,
+                                                    'showTableFooter': false,
+                                                  }
+                                                })">
+                                                </x-table>
+                                              }
+                                            </div>
+                                          </div>
+                                        }
+                                        <div>
+                                          <div class="form-row">
+                                            <label for="account-pay-{{i}}">{{ merchantLabels?.amountPaid?.alias }}</label>
+                                            <div class="grid-2-8">
+                                              <div>
+                                                <app-select 
+                                                  [options]="currencyDropdownOptions" 
+                                                  [(selectedValue)]="defaultCurrency"
+                                                  [attributes]="currencyDropdownAttributes"
+                                                  [loading]="false"
+                                                  [isValid]="false">
+                                                </app-select>
+                                              </div>
+                                              <input type="text" id="account-pay-{{i}}" formControlName="amountPaid" [readonly]="item.get('amountDue')?.value > 0" [class.disabled]="item.get('amountDue')?.value > 0" [class.input-error]="isFieldInvalid(i, 'amountPaid')">
+                                            </div>
+                                          </div>
+                                          <div class="grid mt-1">
+                                            @if (item?.errors && (item?.get('amountPaid')?.touched || item?.get('amountPaid')?.dirty)) {
+                                              @if (item?.errors?.['amountPaidInvalid']) {
+                                                <span class="text-small text-error-normal">{{ item?.errors?.['amountPaidInvalid'] }}</span>
+                                              }
+                                              @if (item?.errors?.['amountPaidMismatch']) {
+                                                <span class="text-small text-error-normal">{{ item?.errors?.['amountPaidMismatch'] }}</span>
+                                              }
+                                              @if (item?.errors?.['amountTooLow']) {
+                                                <span class="text-small text-error-normal">{{ item?.errors?.['amountTooLow'] }}</span>
+                                              }
+                                              @if (item?.errors?.['minimumNotMet']) {
+                                                <span class="text-small text-error-normal">{{ item?.errors?.['minimumNotMet'] }}</span>
+                                              }
+                                              @if (item?.errors?.['overPayment']) {
+                                                <span class="text-small text-error-normal">{{ item?.errors?.['overPayment'] }}</span>
+                                              }
+                                            }
+                                          </div>
+                                        </div>
+                                      </div>
+                                    } @else {
+                                      <div class="width-600px grid gap-3" formGroupName="subsidiaries">
+                                        <div>
+                                          <span class="heading-4-medium">Invoice Preparation: {{targetSubsidiaryApplication.get(i)?.displayName}}</span>
+                                        </div>
+                                        <div>
+                                          <div>
+                                            <label for="subsidiaries">{{breadcrumbs[0]}} Subsbidiaries</label>
+                                            <app-select
+                                              class="text-grey-darker"
+                                              [options]="paymentSubsidiaryOptions"
+                                              [selectedValue]="getSubsidiaryId(i)"
+                                              (change)="onSubsidiaryChange(i, $event)"
+                                              [attributes]="paymentSubsidiaryDropdownAttributes"
+                                              [loading]="false"
+                                              [isValid]="!isFieldInvalid(i, 'subsidiaries.subsidiary.id')">
+                                            </app-select>
+                                          </div>
+                                          @if (isFieldInvalid(i, 'subsidiaries.subsidiary.id')) {
+                                            @if (getFieldError(i, 'subsidiaries.subsidiary.id', 'required')) {
+                                              <span class="text-small text-error-normal">Subsbidiary is required</span>
+                                            }
+                                          }
+                                        </div>
+                                        <div>
+                                          <div>
+                                            <label for="applications">{{targetSubsidiaries.get(i)?.alias}} Applications</label>
+                                            <app-select
+                                              class="text-grey-darker"
+                                              [options]="targetSubsidiaryApplicationOptions.get(i) ?? []"
+                                              [selectedValue]="getApplicationId(i)"
+                                              (change)="onApplicationChange(i, $event)"
+                                              [attributes]="subsidiaryApplicationDropdownAttributes"
+                                              [loading]="false"
+                                              [isValid]="!isFieldInvalid(i, 'subsidiaries.subsidiary.application.id')">
+                                            </app-select>
+                                          </div>
+                                          @if (isFieldInvalid(i, 'subsidiaries.subsidiary.application.id')) {
+                                            @if (getFieldError(i, 'subsidiaries.subsidiary.application.id', 'required')) {
+                                              <span class="text-small text-error-normal">Application is required</span>
+                                            }
+                                          }
+                                        </div>
+                                        <div formGroupName="subsidiary">
+                                          <div formGroupName="application">
+                                            <div formArrayName="form" class="grid gap-3">
+                                              @if (getApplicationFormArray(i).controls.length > 0) {
+                                                @for (formItem of getApplicationFormArray(i).controls; track formItem; let j = $index) {
+                                                  <div>
+                                                    <div [formGroupName]="j">
+                                                      <label>{{formItem.get('name')?.value}}</label>
+                                                      @if (formItem.get('possibleValues')?.value?.length) {
+                                                        <app-select
+                                                          class="text-grey-darker"
+                                                          [options]="formItem.get('possibleValues')?.value || []"
+                                                          [selectedValue]="getFormFieldId(i, j)"
+                                                          (change)="onFormFieldChange(i, j, $event)"
+                                                          [attributes]="formFieldDropdownAttributes(formItem.get('name')?.value)"
+                                                          [loading]="false"
+                                                          [isValid]="!isFormFieldInvalid(i, j)">
+                                                        </app-select>
+                                                      } @else {
+                                                        <input type="text" formControlName="value" [class.input-error]="isFormFieldInvalid(i, j)" />
+                                                      }
+                                                    </div>
+                                                    @if (isFormFieldInvalid(i, j)) {
+                                                      @if (getFormFieldError(i, j, 'required')) {
+                                                        <span class="text-small text-error-normal">{{ formItem.get('name')?.value }} is required</span>
+                                                      }
+                                                    }
+                                                    @if (getFormFieldError(i, j, 'pattern')) {
+                                                      <span class="text-small text-error-normal">
+                                                        Invalid {{ formItem.get('name')?.value }} format
+                                                      </span>
+                                                    }
+                                                  </div>
+                                                }
+                                              }
+                                            </div>
+                                          </div>
+                                        </div>
+                                        <div>
+                                          <div class="form-row">
+                                            <label for="firstName-{{i}}">First Name</label>
+                                            <input type="text" formControlName="firstName" id="firstName-{{i}}" [readonly]="i !== 0" [class.disabled]="i !== 0" [class.input-error]="isFieldInvalid(i, 'subsidiaries.firstName')" [readonly]="i !== 0" (input)="i === 0 ? syncFromFirst('firstName') : null">
+                                          </div>
+                                          @if (isFieldInvalid(i, 'subsidiaries.firstName')) {
+                                            @if (getFieldError(i, 'subsidiaries.firstName', 'required')) {
+                                              <span class="text-small text-error-normal">Firstname is required</span>
+                                            }
+                                          }
+                                        </div>
+                                        <div>
+                                          <div class="form-row">
+                                            <label for="lastName-{{i}}">Last Name</label>
+                                            <input type="text" formControlName="lastName" id="lastName-{{i}}" [readonly]="i !== 0" [class.disabled]="i !== 0" [class.input-error]="isFieldInvalid(i, 'subsidiaries.lastName')" [readonly]="i !== 0" (input)="i === 0 ? syncFromFirst('lastName') : null">
+                                          </div>
+                                          @if (isFieldInvalid(i, 'subsidiaries.lastName')) {
+                                            @if (getFieldError(i, 'subsidiaries.lastName', 'required')) {
+                                              <span class="text-small text-error-normal">Lastname is required</span>
+                                            }
+                                          }
+                                        </div>
+                                        <div>
+                                          <div class="form-row">
+                                            <label for="phoneNumber-{{i}}">Phone number</label>
+                                            <input type="text" formControlName="phoneNumber" id="phoneNumber-{{i}}" [readonly]="i !== 0" [class.disabled]="i !== 0" [class.input-error]="isFieldInvalid(i, 'subsidiaries.phoneNumber')" [readonly]="i !== 0" (input)="i === 0 ? syncFromFirst('phoneNumber') : null">
+                                          </div>
+                                          @if (isFieldInvalid(i, 'subsidiaries.phoneNumber')) {
+                                            @if (getFieldError(i, 'subsidiaries.phoneNumber', 'required')) {
+                                              <span class="text-small text-error-normal">Phone number is required</span>
+                                            }
+                                          }
+                                        </div>
+                                        <div>
+                                          <div class="form-row">
+                                            <label for="email-{{i}}">Email</label>
+                                            <input type="text" formControlName="email" id="email-{{i}}" [readonly]="i !== 0" [class.disabled]="i !== 0" [class.input-error]="isFieldInvalid(i, 'subsidiaries.email')" [readonly]="i !== 0" (input)="i === 0 ? syncFromFirst('email') : null">
+                                          </div>
+                                          @if (isFieldInvalid(i, 'subsidiaries.email')) {
+                                            @if (getFieldError(i, 'subsidiaries.email', 'email')) {
+                                              <span class="text-small text-error-normal">Email is not valid</span>
+                                            }
+                                          }
+                                        </div>
+                                      </div>
+                                    }
+                                    <div class="flex flex-end mt-4">
+                                      <div class="flex gap-2">
+                                        @if (item.get('subsidiariesFlow')?.value === "LOOKUP") {
+                                          <button class="flat button-small" [class.disabled]="createInvoiceLoadingStates.get(i)" (click)="toggleInvoiceFlow(i, 'INVOICE')">Show Invoice Creation Details</button>
+                                        } @else {
+                                          <button class="flat button-small" [class.disabled]="createInvoiceLoadingStates.get(i) || item.get('accountNumber')?.value === ''" (click)="toggleInvoiceFlow(i, 'LOOKUP')">Show Created Invoice</button>
+                                        }
+                                        <button class="button-small" [class.disabled]="item.get('subsidiariesFlow')?.value === 'LOOKUP'" [attr.aria-busy]="createInvoiceLoadingStates.get(i)" (click)="generateInvoice(i)">Generate Invoice</button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                }
+                              </div>
+                            </details>
+                          }
+                        </div>
+                        <button style="background-color: unset;" class="flat width-max {{ transactions.length >= transactionsMaxCount ? 'button-disabled' : '' }}" (click)="addTransaction()">
+                          <span class="u-icon">plus</span>
+                          Prepare another transaction
+                        </button>
+                        <hr>
+                      </div>
+                      <div class="ml-auto">
+                        <div class="flex gap-3">
+                          <h1 class="text-grey-normal">{{ defaultCurrency }} {{ totalAmount.toFixed(2) }}</h1>
+                          <button class="width-max outlined button-small" [class.disabled]="isAnyLoading(lookupAccountLoadingStates) || isAnyLoading(createInvoiceLoadingStates)" (click)="prevStep()">Previous</button>
+                          <button class="width-max button-small" [class.disabled]="isAnyLoading(lookupAccountLoadingStates) || isAnyLoading(createInvoiceLoadingStates)" (click)="nextStep()">Next</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      @if (settings.showPhoneNumberWarningMessageOnTransactionTillKey) {
+                        <div class="alert alert-warning mb-3">
+                          <span class="title">Warning!</span>
+                          Please do not enter phone numbers in the amount field.
+                          This field is strictly for monetary values only. 
+                          Entering a phone number can cause processing errors and delays.
+                        </div>
+                      }
+                      @if (targetPayment.paymentFlow === "PETRA") {
+                        <div class="alert alert-warning mb-3">
+                          <span class="title">Warning!</span>
+                          Make sure to confirm with the
+                          customer if the payment below is what
+                          they want to pay for.
+                        </div>
+                      }
+                    </div>
+                  </div>
+                  <div class="width-70 p-horizontal-large" *ngIf="currentStep === 3">
+                    <div class="width-600px grid gap-5" [formGroup]="payerForm">
+                      <div class="width-100 grid gap-3">
+                        <div>
+                          <div class="form-row">
+                            <label for="payer-name">{{ merchantLabels?.payerName?.alias || "Payer Name" }}</label>
+                            <input type="text" id="payer-name" formControlName="name" [class.input-error]="isPayerFormInvalid('name')">
+                          </div>
+                          @if (isPayerFormInvalid('name')) {
+                            @if (getPayerFormError('name', 'required')) {
+                              <span class="text-small text-error-normal">{{ merchantLabels?.payerName?.alias || "Payer Name" }} is required</span>
+                            }
+                          }
+                        </div>
+                        <div>
+                          <div class="form-row">
+                            <label for="payer-phone">{{ merchantLabels?.payerPhoneNumber?.alias || "Phone Number" }}</label>
+                            <div class="grid-2-8">
+                              <div>
+                                <app-select 
+                                  [options]="phoneCodeDropdownOptions" 
+                                  [(selectedValue)]="defaultPhoneCode"
+                                  [attributes]="phoneCodeDropdownAttributes"
+                                  [loading]="false"
+                                  [isValid]="false">
+                                </app-select>
+                              </div>
+                              <input type="text" id="payer-phone" formControlName="phone" [class.input-error]="isPayerFormInvalid('phone')">
+                            </div>
+                          </div>
+                          @if (isPayerFormInvalid('phone')) {
+                            @if (getPayerFormError('phone', 'required')) {
+                              <span class="text-small text-error-normal">{{ merchantLabels?.payerPhoneNumber?.alias || "Phone Number" }} is required</span>
+                            }
+                            @if (getPayerFormError('phone', 'pattern')) {
+                              <span class="text-small text-error-normal">{{ merchantLabels?.payerPhoneNumber?.alias || "Phone Number" }} is invalid. e.g of valid entry is 0XXXXXXXX</span>
+                            }
+                          }
+                        </div>
+                        <div>
+                          <div class="form-row">
+                            <label for="payer-email">{{ merchantLabels?.payerEmail?.alias || "Payer Email" }}</label>
+                            <input type="text" id="payer-email" formControlName="email" [class.input-error]="isPayerFormInvalid('email')">
+                          </div>
+                          @if (isPayerFormInvalid('email')) {
+                            @if (getPayerFormError('email', 'multiEmail')) {
+                              <span class="text-small text-error-normal">{{ merchantLabels?.payerEmail?.alias || "Payer Email" }} is not a valid email</span>
+                            }
+                          }
+                        </div>
+                        <div>
+                          <div class="form-row">
+                            <label for="id-type">{{ merchantLabels?.idType?.alias || "ID type" }}</label>
+                            <div>
+                              <app-select 
+                                [options]="idTypeDropdownOptions"
+                                [selectedValue]="getPayerIdType()"
+                                [attributes]="idTypeDropdownAttributes"
+                                (change)="onPayerIdTypeChange($event)"
+                                [loading]="false"
+                                [isValid]="!isPayerFormInvalid('idType')">
+                              </app-select>
+                            </div>
+                          </div>
+                          @if (isPayerFormInvalid('idType')) {
+                            @if (getPayerFormError('idType', 'required')) {
+                              <span class="text-small text-error-normal">{{ merchantLabels?.idType?.alias || "ID type" }} is required</span>
+                            }
+                          }
+                        </div>
+                        <div>
+                          <div class="form-row">
+                            <label for="payer-id-number">{{ merchantLabels?.idNumber?.alias || "ID Number" }}</label>
+                            <input type="text" id="payer-id-number" formControlName="idNumber" [class.input-error]="isPayerFormInvalid('idNumber')">
+                          </div>
+                          @if (isPayerFormInvalid('idNumber')) {
+                            @if (getPayerFormError('idNumber', 'required')) {
+                              <span class="text-small text-error-normal">{{ merchantLabels?.idNumber?.alias || "ID Number" }} is required</span>
+                            }
+                          }
+                        </div>
+                        <div>
+                          <div class="form-row">
+                            <div class="radio-row">
+                              <label for="is-account-holder" class="radio-label">{{ defaultSegmentCodeToggleMessage }}</label>
+                              <input type="checkbox" id="is-account-holder" class="radio-input" formControlName="isAccountHolder" [class.input-error]="isPayerFormInvalid('idNumber')">
+                            </div>
+                          </div>
+                        </div>
+                        @if (payerForm.get('isAccountHolder')?.value) {
+                          <div>
+                            <div class="form-row">
+                              <label for="bank-account-number">Customer Bank Account Number</label>
+                              <div class="grid-7-3 gap-3">
+                                <input type="text" formControlName="bankAccountNumber" id="bank-account-number" placeholder="Customer Account Number" (input)="onPayerBankAccountNumberChange()" [class.input-error]="isPayerFormInvalid('bankAccountNumber')">
+                                <button class="outlined" (click)="findPayerBankAccount()" [attr.aria-busy]="isLoadingPayerBankAccountNumber">Verify</button>
+                              </div>
+                              <label for="bank-account-name" class="mt-3">Account Name</label>
+                              <input type="text" id="payer-segment-code" formControlName="accountName" readonly class="disabled" style="background-color: transparent !important;">
+
+                              <label for="payer-segment-code" class="mt-3">Segment Code</label>
+                              <input type="text" id="payer-segment-code" formControlName="segmentCode" readonly class="disabled" style="background-color: transparent !important;">
+                            </div>
+                          </div>
+                        }
+                      </div>
+                      <div class="ml-auto">
+                        <div class="flex gap-3">
+                          <button class="width-max outlined button-small" [class.disabled]="isLoadingPayerBankAccountNumber" (click)="prevStep()">Previous</button>
+                          <button class="width-max button-small" [class.disabled]="isLoadingPayerBankAccountNumber" (click)="nextStep()">Next</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="width-70 p-horizontal-large" *ngIf="currentStep === 4">
+                    <div class="width-100 grid gap-5">
+                      <div class="grid gap-3">
+                        <p class="heading-4-medium">Transaction Details</p>
+                        <div class="detail-container">
+                          @for (item of transactions.controls; track item; let i = $index) {
+                            <details open class="{{ i === (transactions.length - 1) ? 'no-borders' : '' }}">
+                              <summary>
+                                <b class="text-bold">Transaction #{{ i + 1 }}</b>
+                                <span class="closed">
+                                  <span class="u-icon u-icon-16">o-chevron-down</span>
+                                </span>
+                                <span class="opened">
+                                  <span class="u-icon u-icon-16">o-chevron-up</span>
+                                </span>
+                              </summary>
+                              <div class="grid width-70 gap-2">
+                                <div class="flex">
+                                  <span>Payment</span>
+                                  <span>{{ targetPayment.name }}</span>
+                                </div>
+                                <div class="flex">
+                                  <span>{{ merchantLabels?.accountNumber?.alias || 'Account ID' }}</span>
+                                  <span>{{ transactions.at(i).get('accountNumber')?.value }}</span>
+                                </div>
+                                @if (targetPayment.paymentFlow === "SUBSIDIARIES") {
+                                  @if (lookupAccountResponses.get(i)) {
+                                    <div class="flex">
+                                      <span>Invoice Number</span>
+                                      <span>{{ lookupAccountResponses.get(i)?.invoiceNumber }}</span>
+                                    </div>
+                                  }
+                                }
+                                <div class="flex">
+                                  <span>{{ merchantLabels?.accountName?.alias || 'Account name' }}</span>
+                                  <span>{{ transactions.at(i).get('accountName')?.value }}</span>
+                                </div>
+                                @if (lookupAccountResponses.get(i)) {
+                                  <div class="flex">
+                                    <span>Description</span>
+                                    <span>{{ lookupAccountResponses.get(i)?.description }}</span>
+                                  </div>
+                                }
+                                <div class="flex">
+                                  <span>{{ merchantLabels?.currency?.alias || 'Currency' }}</span>
+                                  <span>{{ transactions.at(i).get('currency')?.value || defaultCurrency }}</span>
+                                </div>
+                                <div class="flex">
+                                  <span>{{ merchantLabels?.amountDue?.alias || 'Amount due' }}</span>
+                                  <span>{{ transactions.at(i).get('amountDue')?.value }}</span>
+                                </div>
+                                <div class="flex">
+                                  <span>{{ merchantLabels?.amountPaid?.alias || 'Amount to pay' }}</span>
+                                  <span>{{ transactions.at(i).get('amountPaid')?.value }}</span>
+                                </div>
+                                @if (targetPayment.enableLookup) {  
+                                  @if (merchantLabels?.options?.lookup?.optionalField1?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.lookup?.optionalField1?.alias || 'Optional Field 1' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField1')?.value }}</span>
+                                    </div>
+                                  }
+                                  @if (merchantLabels?.options?.lookup?.optionalField2?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.lookup?.optionalField2?.alias || 'Optional Field 2' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField2')?.value }}</span>
+                                    </div>
+                                  }
+                                  @if (merchantLabels?.options?.lookup?.optionalField3?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.lookup?.optionalField3?.alias || 'Optional Field 3' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField3')?.value }}</span>
+                                    </div>
+                                  }
+                                  @if (merchantLabels?.options?.lookup?.optionalField4?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.lookup?.optionalField4?.alias || 'Optional Field 4' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField4')?.value }}</span>
+                                    </div>
+                                  }
+                                  @if (merchantLabels?.options?.lookup?.optionalField5?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.lookup?.optionalField5?.alias || 'Optional Field 5' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField5')?.value }}</span>
+                                    </div>
+                                  }
+                                  @if (merchantLabels?.options?.lookup?.optionalField6?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.lookup?.optionalField6?.alias || 'Optional Field 6' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField6')?.value }}</span>
+                                    </div>
+                                  }
+                                  @if (merchantLabels?.options?.lookup?.optionalField7?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.lookup?.optionalField7?.alias || 'Optional Field 7' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField7')?.value }}</span>
+                                    </div>
+                                  }
+                                  @if (merchantLabels?.options?.lookup?.optionalField8?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.lookup?.optionalField8?.alias || 'Optional Field 8' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField8')?.value }}</span>
+                                    </div>
+                                  }
+                                  @if (merchantLabels?.options?.lookup?.optionalField9?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.lookup?.optionalField9?.alias || 'Optional Field 9' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField9')?.value }}</span>
+                                    </div>
+                                  }
+                                  @if (merchantLabels?.options?.lookup?.optionalField10?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.lookup?.optionalField10?.alias || 'Optional Field 10' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField10')?.value }}</span>
+                                    </div>
+                                  }
+                                } @else {
+                                  @if (merchantLabels?.options?.nonLookup?.optionalField1?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.nonLookup?.optionalField1?.alias || 'Optional Field 1' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField1')?.value }}</span>
+                                    </div>
+                                  }
+                                  @if (merchantLabels?.options?.nonLookup?.optionalField2?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.nonLookup?.optionalField2?.alias || 'Optional Field 2' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField2')?.value }}</span>
+                                    </div>
+                                  }
+                                  @if (merchantLabels?.options?.nonLookup?.optionalField3?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.nonLookup?.optionalField3?.alias || 'Optional Field 3' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField3')?.value }}</span>
+                                    </div>
+                                  }
+                                  @if (merchantLabels?.options?.nonLookup?.optionalField4?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.nonLookup?.optionalField4?.alias || 'Optional Field 4' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField4')?.value }}</span>
+                                    </div>
+                                  }
+                                  @if (merchantLabels?.options?.nonLookup?.optionalField5?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.nonLookup?.optionalField5?.alias || 'Optional Field 5' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField5')?.value }}</span>
+                                    </div>
+                                  }
+                                  @if (merchantLabels?.options?.nonLookup?.optionalField6?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.nonLookup?.optionalField6?.alias || 'Optional Field 6' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField6')?.value }}</span>
+                                    </div>
+                                  }
+                                  @if (merchantLabels?.options?.nonLookup?.optionalField7?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.nonLookup?.optionalField7?.alias || 'Optional Field 7' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField7')?.value }}</span>
+                                    </div>
+                                  }
+                                  @if (merchantLabels?.options?.nonLookup?.optionalField8?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.nonLookup?.optionalField8?.alias || 'Optional Field 8' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField8')?.value }}</span>
+                                    </div>
+                                  }
+                                  @if (merchantLabels?.options?.nonLookup?.optionalField9?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.nonLookup?.optionalField9?.alias || 'Optional Field 9' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField9')?.value }}</span>
+                                    </div>
+                                  }
+                                  @if (merchantLabels?.options?.nonLookup?.optionalField10?.showToTeller) {
+                                    <div class="flex">
+                                      <span>{{ merchantLabels?.options?.nonLookup?.optionalField10?.alias || 'Optional Field 10' }}</span>
+                                      <span>{{ transactions.at(i).get('options.optionalField10')?.value }}</span>
+                                    </div>
+                                  }
+                                }
+                              </div>
+                            </details>
+                          }
+                        </div>
+                        <hr class="my-3">
+                        <p class="heading-4-medium">Payer Information</p>
+                        <div class="grid width-70 gap-2 payer-info">
+                          <div class="flex">
+                            <span>{{ merchantLabels?.payerName?.alias || 'Payer name' }}</span>
+                            <span>{{ payerForm.get('name')?.value }}</span>
+                          </div>
+                          <div class="flex">
+                            <span>{{ merchantLabels?.payerEmail?.alias || 'Payer email' }}</span>
+                            <span>{{ payerForm.get('email')?.value }}</span>
+                          </div>
+                          <div class="flex">
+                            <span>{{ merchantLabels?.payerPhoneNumber?.alias || 'Payer phone number' }}</span>
+                            <span>{{ payerForm.get('phoneNumber')?.value }}</span>
+                          </div>
+                          <div class="flex">
+                            <span>{{ merchantLabels?.idType?.alias || 'ID Type' }}</span>
+                            <span>{{ payerForm.get('idType')?.value }}</span>
+                          </div>
+                          <div class="flex">
+                            <span>{{ merchantLabels?.idNumber?.alias || 'ID Number' }}</span>
+                            <span>{{ payerForm.get('idNumber')?.value }}</span>
+                          </div>
+                          <div class="flex">
+                            <span>Segment Code</span>
+                            <span>{{ payerForm.get('segmentCode')?.value || defaultSegmentCode }}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="ml-auto">
+                        <div class="flex gap-3">
+                          <h1 class="text-grey-normal">{{ defaultCurrency }} {{ totalAmount.toFixed(2) }}</h1>
+                          <button class="width-max outlined button-small" (click)="prevStep()">Previous</button>
+                          <button class="width-max button-small" (click)="nextStep()">Next</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="width-100 p-horizontal-large payment-area" *ngIf="currentStep === 5">
+                    <div class="width-500px grid gap-5">
+                      <div class="grid gap-3">
+                        <div>
+                          <label for="merchant">Payment method</label>
+                          <app-select 
+                            [options]="paymentMethodDropdownOptions" 
+                            [(selectedValue)]="selectedPaymentMethod"
+                            [attributes]="paymentMethodDropdownAttributes"
+                            [loading]="false"
+                            [isValid]="isPaymentMethodValid"
+                            (change)="onPaymentMethodChange($event)">
+                          </app-select>
+                        </div>
+                        @if (selectedPaymentMethod === fundingMethods.fundsTransfer) {
+                          <div>
+                            <div class="form-row" [formGroup]="payerForm">
+                              <label for="customer-bank-account-number">Customer Bank Account Number</label>
+                              <div class="grid-7-3 gap-3">
+                                <input type="text" formControlName="bankAccountNumber" id="customer-bank-account-number" (input)="onPayerBankAccountNumberChange()" [class.input-error]="isPayerFormInvalid('bankAccountNumber')">
+                                <button class="outlined" (click)="findPayerBankAccount(true)" [attr.aria-busy]="isLoadingPayerBankAccountNumber">Verify</button>
+                              </div>
+                              @if (isCustomerBankAccountVerified) {
+                                <label for="customer-bank-account-name" class="mt-3">Account Name</label>
+                                <input type="text" id="customer-bank-account-name" readonly class="disabled" formControlName="accountName" style="background-color: transparent !important;">
+
+                                <label for="customer-bank-segment-code" class="mt-3">Segment Code</label>
+                                <input type="text" id="customer-bank-segment-code" readonly class="disabled" formControlName="segmentCode" style="background-color: transparent !important;">
+                              }
+                            </div>
+                          </div>
+                        }
+                        @if (
+                          selectedPaymentMethod === fundingMethods.mobileMoney ||
+                          selectedPaymentMethod === fundingMethods.airtelTigoMomo ||
+                          selectedPaymentMethod === fundingMethods.vodafoneCash
+                        ) {
+                          <div>
+                            <div class="form-row" [formGroup]="paymentForm">
+                              <label for="customer-phone-number">Customer Phone Number</label>
+                              <div class="grid-125px-x">
+                                <div>
+                                  <app-select 
+                                    [options]="phoneCodeDropdownOptions" 
+                                    [(selectedValue)]="defaultPhoneCode"
+                                    [attributes]="phoneCodeDropdownAttributes"
+                                    [loading]="false"
+                                    [isValid]="false">
+                                  </app-select>
+                                </div>
+                                <input type="text" id="customer-phone-number" formControlName="phone" [class.input-error]="isPaymentFormInvalid('phone')">
+                              </div>
+                            </div>
+                            @if (isPaymentFormInvalid('phone')) {
+                              @if (getPaymentFormError('phone', 'required')) {
+                                <span class="text-small text-error-normal">Phone Number is required</span>
+                              }
+                              @if (getPaymentFormError('phone', 'pattern')) {
+                                <span class="text-small text-error-normal">Phone Number is invalid. e.g of valid entry is 0XXXXXXXXX</span>
+                              }
+                            }
+                          </div>
+                        }
+                        @if (selectedPaymentMethod === fundingMethods.cheque) {
+                          <div [formGroup]="chequePaymentForm" class="grid gap-3">
+                            <div>
+                              <div class="form-row">
+                                <label for="cheque-bank">Cheque Bank Name</label>
+                                <div>
+                                  <app-select 
+                                    [options]="banksDropdownOptions" 
+                                    [(selectedValue)]="selectedBank"
+                                    [attributes]="banksDropdownAttributes"
+                                    [loading]="false"
+                                    [isValid]="isBankValid">
+                                  </app-select>
+                                </div>
+                              </div>
+                              @if (isChequePaymentFormInvalid('chequeBankName')) {
+                                @if (getChequePaymentFormError('chequeBankName', 'required')) {
+                                  <span class="text-small text-error-normal">Cheque Bank Name is required</span>
+                                }
+                              }
+                            </div>
+                            <div class="grid-5-5 gap-3">
+                              <div>
+                                <div class="form-row">
+                                  <label for="cheque-number">Cheque Number</label>
+                                  <input type="text" id="cheque-number" formControlName="chequeNumber" [class.input-error]="isChequePaymentFormInvalid('chequeNumber')">
+                                </div>
+                                @if (isChequePaymentFormInvalid('chequeNumber')) {
+                                  @if (getChequePaymentFormError('chequeNumber', 'required')) {
+                                    <span class="text-small text-error-normal">Cheque Number is required</span>
+                                  }
+                                }
+                              </div>
+                              <div>
+                                <div class="form-row">
+                                  <label for="cheque-sort-code">Cheque Sort Code</label>
+                                  <input type="text" id="cheque-sort-code" formControlName="chequeSortCode" [class.input-error]="isChequePaymentFormInvalid('chequeSortCode')">
+                                </div>
+                                @if (isChequePaymentFormInvalid('chequeSortCode')) {
+                                  @if (getChequePaymentFormError('chequeSortCode', 'required')) {
+                                    <span class="text-small text-error-normal">Cheque Sort Code is required</span>
+                                  }
+                                }
+                              </div>
+                            </div>
+                            <div>
+                              <div class="form-row">
+                                <label for="cheque-account-number">Cheque Account Number</label>
+                                <input type="text" id="cheque-account-number" formControlName="chequeAccountNumber" [class.input-error]="isChequePaymentFormInvalid('chequeAccountNumber')">
+                              </div>
+                              @if (isChequePaymentFormInvalid('chequeAccountNumber')) {
+                                @if (getChequePaymentFormError('chequeAccountNumber', 'required')) {
+                                  <span class="text-small text-error-normal">Cheque Account Number is required</span>
+                                }
+                              }
+                            </div>
+                            <div class="ml-auto">
+                              <button class="width-max outlined button-small" (click)="verifyCheque()" [class.disabled]="isCreatingTransaction" [attr.aria-busy]="isVerifyingCheque">Verify</button>
+                            </div>
+                          </div>
+                        }
+                      </div>
+                      <div class="ml-auto">
+                        <div class="flex gap-3">
+                          <button class="width-max outlined button-small" (click)="prevStep()" [class.disabled]="isLoadingPayerBankAccountNumber || isCreatingTransaction || isVerifyingCheque">Previous</button>
+                          <button class="width-max button-small" (click)="commitTransaction()" [class.disabled]="isLoadingPayerBankAccountNumber || isVerifyingCheque" [attr.aria-busy]="isCreatingTransaction">Commit Transaction</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      @if (selectedPaymentMethod === fundingMethods.cheque) {
+                        <div class="alert alert-warning mb-3">
+                          <span class="title">Warning!</span>
+                          Kindly ensure you have entered the cheque details correctly in the cheque processing system before you proceed
+                        </div>
+                      }
+                      @if (hasChequeFundingMethod && this.transactions.length > 1) {
+                        <div class="alert alert-warning mb-3">
+                          <span class="title">Warning!</span>
+                          Cheque payment is not supported for multiple transactions.
+                        </div>
+                      }
+                      @if (hasChequeFundingMethod && !supportsChequeForAccountLookups && this.transactions.length === 1) {
+                        <div class="alert alert-warning mb-3">
+                          <span class="title">Warning!</span>
+                          Cheque payment is not supported for this transaction account.
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </div>
+            </app-tab>
+          </app-tabs>
+    </div>
+</div>
+
+<div data-popup id="delete-transaction-popup" auto-close>
+  <div class="popup">
+      <section class="popup-header">
+          <div class="flex gap-2">
+            <span class="u-icon u-icon-24">o-question-circle</span>
+            <span>Delete Transaction</span>
+          </div>
+          <span class="u-icon u-icon-24" cancel>multiply</span>
+      </section>
+      <section class="popup-content">
+        Are you sure you want to delete this transaction?
+      </section>
+      <section class="popup-footer">
+          <div class="flex gap-2 ml-auto">
+              <button cancel class="error button-small" (click)="deleteTransaction()">Yes</button>
+              <button cancel class="flat grey button-small">No</button>
+          </div>
+      </section>
+  </div>
+</div>
+
+<div data-popup id="select-invoice-popup">
+  <div class="popup">
+      <section class="popup-header">
+          <div class="flex gap-2">
+            <span class="u-icon u-icon-24">o-question-circle</span>
+            <span>Transaction #{{ targetTransactionLookupIndex + 1 }}: Select Invoice Item</span>
+          </div>
+      </section>
+      <section class="popup-content">
+        <div>
+          <label for="">Select an invoice item to pay for this transaction.</label>
+          <app-select 
+            [options]="targetTransactionLookupInvoiceOptions" 
+            [(selectedValue)]="targetTransactionLookupInvoice"
+            [attributes]="lookupInvoicesDropdownAttributes"
+            [loading]="false"
+            [isValid]="false" (change)="onInvoiceNumberChange($event)">
+          </app-select>
+        </div>
+        
+        <div></div>
+      </section>
+      <section class="popup-footer">
+          <div class="flex gap-2 ml-auto">
+              <button cancel class="button-small" (click)="findByAccountNumber(targetTransactionLookupIndex)">Yes</button>
+          </div>
+      </section>
+  </div>
+</div>
+
+<div data-popup id="select-payment-popup">
+  <div class="popup">
+      <section class="popup-header">
+          <div class="flex gap-2">
+            <span class="u-icon u-icon-24">o-question-circle</span>
+            <span>Transaction #{{ targetTransactionLookupIndex + 1 }}: Select Eligible Payment</span>
+          </div>
+      </section>
+      <section class="popup-content">
+        <div class="alert alert-warning mb-3">
+          <span class="title">Warning!</span>
+          Make sure that you confirm with the customer what they
+          want to pay for, then select that from the
+          drop down below.
+        </div>
+        <div>
+          <label for="">Select eligible payment</label>
+          <app-select 
+            [options]="targetTransactionLookupPaymentOptions"
+            [attributes]="lookupPaymentsDropdownAttributes"
+            [loading]="false"
+            [isValid]="isSelectedPetraPaymentValid" (change)="onPaymentChange($event)">
+          </app-select>
+        </div>
+        
+        <div></div>
+      </section>
+      <section class="popup-footer">
+          <div class="flex gap-2 ml-auto">
+              <button class="button-small" (click)="applyPayment()">Confirm</button>
+          </div>
+      </section>
+  </div>
+</div>
+
+<div data-popup id="invoice-generated-popup">
+  <div class="popup">
+      <section class="popup-header">
+          <div class="flex gap-2">
+            <span class="u-icon u-icon-24">o-question-circle</span>
+            <span>Transaction #{{ targetTransactionLookupIndex + 1 }}: Invoice Created</span>
+          </div>
+      </section>
+      <section class="popup-content">
+        <div>
+          <p>Invoice successfully generated: {{ lookupAccountResponses.get(targetTransactionLookupIndex)?.invoiceNumber }}</p>
+        </div>
+        
+        <div></div>
+      </section>
+      <section class="popup-footer">
+          <div class="flex gap-2 ml-auto">
+              <button cancel class="button-small success" (click)="onInvoiceGenerated(targetTransactionLookupIndex)">Okay</button>
+          </div>
+      </section>
+  </div>
+</div>
+
+<div data-popup id="transaction-status-popup">
+  <div class="popup">
+      <section class="popup-header">
+          <div class="flex gap-2">
+            <span class="u-icon u-icon-24">o-question-circle</span>
+            <span>Transaction Receipts</span>
+          </div>
+      </section>
+      <section class="popup-content">
+        <div>
+          <p>Receipts for successful transactions have been generated</p>
+        </div>
+        <div></div>
+      </section>
+      <section class="popup-footer">
+          <div class="flex gap-2 ml-auto">
+              <button class="button-small success" (click)="getTransactionReceipts()">Print</button>
+          </div>
+      </section>
+  </div>
+</div>

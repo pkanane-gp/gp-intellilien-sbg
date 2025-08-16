@@ -1,0 +1,51 @@
+<aside>
+    <div class="sidebar">
+        <section class="flex flex-center">
+            <img src="images/default-logo.png" alt="Grey Parrot IO" class="text-center">
+        </section>
+        <section data-navigation>
+            <br>
+            <header class="text-muted">TRANSACTION</header>
+            <ul>
+                <li tabindex="0">
+                    <a routerLink="/reports" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="flex">Reports</a>
+                </li>
+                <li tabindex="0">
+                    <a routerLink="/transactions-till" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="flex">Teller's Till</a>
+                </li>
+            </ul>
+            <br><br>
+            <header class="text-muted">MANAGEMENT</header>
+            <ul>
+                <li tabindex="0">
+                    <a routerLink="/merchants-management" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="flex">Merchants Management</a>
+                </li>
+                <li tabindex="0">
+                    <a routerLink="/approvals-management" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="flex">Approvals Management</a>
+                </li>
+                <li tabindex="0">
+                    <a routerLink="/user-management" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="flex">User Management</a>
+                </li>
+                <li tabindex="0">
+                    <a routerLink="/offline-processing" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="flex">Offline Transaction Processing</a>
+                </li>
+            </ul>
+            <br><br>
+            <header class="text-muted">SUPPORT</header>
+            <ul>
+                <li tabindex="0">
+                    <a href="#" class="flex">Settings</a>
+                </li>
+                <li tabindex="0">
+                    <a href="#" class="flex">Manuals</a>
+                </li>
+                <li tabindex="0">
+                    <a href="#" class="flex">FAQ</a>
+                </li>
+            </ul>
+        </section>
+        <section class="p-3">
+            <span class="text-small">(Version {{appVersion}}) - {{appEnvironment}}</span>
+        </section>
+    </div>
+</aside>

@@ -1,0 +1,191 @@
+<div class="user-setup-container">
+  <div class="setup-header">
+    <h1 class="heading-1-bold">🎉 Welcome to GP Brokerage BackOffice</h1>
+    <p class="base-regular" *ngIf="organizationName">
+      Complete your account setup for <strong>{{ organizationName }}</strong>
+    </p>
+    <p class="base-regular" *ngIf="userEmail">
+      Setting up account for: <strong>{{ userEmail }}</strong>
+    </p>
+  </div>
+
+  <!-- Progress Indicator -->
+  <div class="progress-container">
+    <div class="progress-steps">
+      <div class="step" [class.active]="currentStep >= 1" [class.completed]="currentStep > 1">
+        <div class="step-number">1</div>
+        <div class="step-label">Password</div>
+      </div>
+      <div class="step-connector" [class.completed]="currentStep > 1"></div>
+      <div class="step" [class.active]="currentStep >= 2" [class.completed]="currentStep > 2">
+        <div class="step-number">2</div>
+        <div class="step-label">MFA Setup</div>
+      </div>
+      <div class="step-connector" [class.completed]="currentStep > 2"></div>
+      <div class="step" [class.active]="currentStep >= 3" [class.completed]="currentStep > 3">
+        <div class="step-number">3</div>
+        <div class="step-label">Verification</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div *ngIf="error" class="alert alert-error">
+    <strong>❌ Error:</strong> {{ error }}
+  </div>
+  <div *ngIf="success" class="alert alert-success">
+    <strong>✅ Success:</strong> {{ success }}
+  </div>
+
+  <!-- Step Content -->
+  <div class="step-content">
+    <div class="step-header">
+      <h2 class="heading-2-bold">{{ getStepTitle() }}</h2>
+      <p class="base-regular">{{ getStepDescription() }}</p>
+    </div>
+
+    <!-- Step 1: Password Setup -->
+    <div *ngIf="currentStep === 1" class="step-form">
+      <form [formGroup]="setupForm" (ngSubmit)="nextStep()" class="password-form">
+        <div class="form-group">
+          <label for="password" class="base-medium">New Password</label>
+          <input type="password" id="password" formControlName="password" class="form-control"
+            placeholder="Enter your password" autocomplete="new-password" />
+          <div class="password-requirements">
+            <p class="base-small">Password must contain:</p>
+            <ul class="requirements-list">
+              <li [class.valid]="setupForm.get('password')?.value?.length >= 8">
+                At least 8 characters
+              </li>
+              <li [class.valid]="hasLowercase(setupForm.get('password')?.value)">
+                One lowercase letter
+              </li>
+              <li [class.valid]="hasUppercase(setupForm.get('password')?.value)">
+                One uppercase letter
+              </li>
+              <li [class.valid]="hasNumber(setupForm.get('password')?.value)">
+                One number
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword" class="base-medium">Confirm Password</label>
+          <input type="password" id="confirmPassword" formControlName="confirmPassword" class="form-control"
+            placeholder="Confirm your password" autocomplete="new-password" />
+          <div *ngIf="setupForm.hasError('passwordMismatch') && setupForm.get('confirmPassword')?.touched"
+            class="form-error">
+            Passwords do not match.
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="setupForm.invalid || loading">
+            <span *ngIf="loading" class="spinner"></span>
+            <span *ngIf="!loading">🔐 Set Password & Continue</span>
+            <span *ngIf="loading">Setting Password...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Step 2: MFA Setup -->
+    <div *ngIf="currentStep === 2" class="step-form">
+      <div class="mfa-instructions">
+        <h3 class="heading-3-medium">📱 Download an Authenticator App</h3>
+        <p class="base-regular">If you don't have one, download:</p>
+        <div class="app-recommendations">
+          <div class="app-item">📱 Google Authenticator</div>
+          <div class="app-item">🔑 Authy</div>
+          <div class="app-item">🛡️ Microsoft Authenticator</div>
+        </div>
+
+        <div class="mfa-info">
+          <p class="base-small">
+            <strong>🛡️ Why MFA?</strong> Multi-factor authentication adds an extra layer of security to your account,
+            protecting your sensitive brokerage data even if your password is compromised.
+          </p>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button (click)="setupMFA()" class="btn btn-primary" [disabled]="loading">
+          <span *ngIf="loading" class="spinner"></span>
+          <span *ngIf="!loading">📲 Generate QR Code</span>
+          <span *ngIf="loading">Generating...</span>
+        </button>
+        <button (click)="previousStep()" class="btn btn-secondary" [disabled]="loading">
+          ← Back
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 3: MFA Verification -->
+    <div *ngIf="currentStep === 3" class="step-form">
+      <div class="mfa-setup-content">
+        <!-- QR Code Display -->
+        <div *ngIf="qrCodeSvg" class="qr-code-section">
+          <h3 class="heading-3-medium">📷 Scan QR Code</h3>
+          <div class="qr-code-container">
+            <div class="qr-code-wrapper" [innerHTML]="qrCodeSvg"></div>
+          </div>
+          <p class="base-small">Open your authenticator app and scan this QR code</p>
+        </div>
+
+        <!-- Manual Entry -->
+        <div *ngIf="secret" class="manual-entry-section">
+          <h3 class="heading-3-medium">⌨️ Or Enter Manually</h3>
+          <div class="secret-container">
+            <div class="secret-key">
+              <code>{{ secret }}</code>
+              <button type="button" class="btn-copy" (click)="copySecret()" title="Copy to clipboard">
+                📋
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Verification Form -->
+        <div class="verification-section">
+          <h3 class="heading-3-medium">🔢 Enter Verification Code</h3>
+          <form [formGroup]="mfaForm" (ngSubmit)="nextStep()" class="mfa-form">
+            <div class="form-group">
+              <label for="code" class="base-medium">6-Digit Code</label>
+              <input type="text" id="code" formControlName="code" class="form-control verification-input"
+                placeholder="000000" maxlength="6" autocomplete="one-time-code" />
+              <div *ngIf="mfaForm.get('code')?.invalid && mfaForm.get('code')?.touched" class="form-error">
+                Please enter a valid 6-digit code from your authenticator app.
+              </div>
+              <p class="base-small help-text">
+                💡 The code changes every 30 seconds. Enter the current code.
+              </p>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" [disabled]="mfaForm.invalid || loading">
+                <span *ngIf="loading" class="spinner"></span>
+                <span *ngIf="!loading">✅ Complete Setup</span>
+                <span *ngIf="loading">Verifying...</span>
+              </button>
+              <button type="button" (click)="previousStep()" class="btn btn-secondary" [disabled]="loading">
+                ← Back
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Security Notice -->
+  <div class="security-notice">
+    <h4 class="base-medium">🛡️ Security Information</h4>
+    <ul class="security-tips">
+      <li>Your account will be protected with multi-factor authentication</li>
+      <li>Keep your authenticator app secure and backed up</li>
+      <li>You'll need your authenticator app every time you log in</li>
+      <li>Contact your administrator if you lose access to your authenticator</li>
+    </ul>
+  </div>
+</div>

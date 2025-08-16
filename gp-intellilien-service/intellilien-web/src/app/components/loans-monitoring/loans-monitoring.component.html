@@ -1,0 +1,192 @@
+<div>
+  <h2 class="heading-2-medium text-grey-dark">Trade Finance Loans</h2>
+  <br><br>
+  
+  <div>
+    <div class="date-input bg-transparent">
+      <select 
+        [(ngModel)]="statusFilter" 
+        (change)="onStatusFilterChange()"
+        class="bg-transparent"
+        style="height: 48px; min-width: 200px;"
+      >
+        <option value="ALL">All Statuses</option>
+        <option *ngFor="let status of getUniqueStatuses()" [value]="status">{{ status }}</option>
+      </select>
+      <button class="button-small height-48 width-90" (click)="applyFilters()">
+        <span>Apply</span>
+      </button>
+      <button class="outlined button-small height-48 width-90" *ngIf="isFiltered" (click)="clearFilters()">
+        <span>Clear</span>
+      </button>
+    </div>
+    <div class="align-right">
+      <input 
+        type="text" 
+        [(ngModel)]="searchTerm" 
+        (input)="onSearchChange()"
+        placeholder="search"
+        id="loans-search"
+        class="search-input"
+      >
+    </div>
+    <br>
+    <br>
+
+  <div *ngIf="loading" class="text-center p-4">
+    <p>Loading loan records...</p>
+  </div>
+
+  <div *ngIf="error" class="text-center p-4">
+    <p class="text-error-normal">{{ error }}</p>
+    <button (click)="loadLoans()" class="button-large">Retry</button>
+  </div>
+
+  <div *ngIf="!loading && filteredLoans.length === 0 && !error" class="text-center p-4">
+    <p class="text-grey-normal">No loan records found matching your criteria.</p>
+  </div>
+
+  <div *ngIf="!loading && filteredLoans.length > 0" class="mt-3">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Loan ID</th>
+          <th>Account ID</th>
+          <th>Amount</th>
+          <th>Interest Rate</th>
+          <th>Frequency</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Status</th>
+          <th>Last Update</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let loan of filteredLoans">
+          <td class="text-small">{{ loan.sourceLoanId | slice:0:8 }}...</td>
+          <td class="text-small">{{ loan.sourceAccountId | slice:0:8 }}...</td>
+          <td class="text-primary-dark">{{ formatCurrency(loan.loanAmount) }}</td>
+          <td>{{ loan.interestRate }}%</td>
+          <td class="text-grey-normal">{{ loan.repaymentFrequency }}</td>
+          <td class="text-small">{{ formatDate(loan.loanStartDate) }}</td>
+          <td class="text-small">{{ formatDate(loan.loanEndDate) }}</td>
+          <td>
+            <span class="chip" [ngClass]="getStatusClass(loan.workflowStatus)">{{ loan.workflowStatus }}</span>
+          </td>
+          <td class="text-small">{{ formatDate(loan.workflowLastUpdate) }}</td>
+          <td>
+            <div class="action">
+              <a href="javascript:void(0);" class="dropdown-parent pointer p-link">
+                <span class="u-icon">o-dots-v</span>
+              </a>
+              <div class="dropdown-child">
+                <ul>
+                  <li class="pointer" (click)="viewLoanDetails(loan)"><a>View</a></li>
+                  <li class="pointer" (click)="openUpdateModal(loan)"><a>Update Status</a></li>
+                </ul>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal for viewing loan details -->
+<div data-popup id="view-loan-popup" auto-close>
+  <div class="popup">
+    <section class="popup-header">
+      <span>View Loan Details</span>
+      <span class="u-icon u-icon-24" cancel>multiply</span>
+    </section>
+    <section class="popup-content">
+      <div *ngIf="selectedLoan" class="flex-column" style="gap: 20px;">
+        <div class="flex drawer-row">
+          <p>Loan ID</p> <p class="font-bold">{{ selectedLoan.sourceLoanId }}</p>
+        </div>
+        <div class="flex drawer-row">
+          <p>Account ID</p> <p class="font-bold">{{ selectedLoan.sourceAccountId }}</p>
+        </div>
+        <div class="flex drawer-row">
+          <p>Amount</p> <p class="font-bold">{{ formatCurrency(selectedLoan.loanAmount) }}</p>
+        </div>
+        <div class="flex drawer-row">
+          <p>Interest Rate</p> <p class="font-bold">{{ selectedLoan.interestRate }}%</p>
+        </div>
+        <div class="flex drawer-row">
+          <p>Repayment Frequency</p> <p class="font-bold">{{ selectedLoan.repaymentFrequency }}</p>
+        </div>
+        <div class="flex drawer-row">
+          <p>Start Date</p> <p class="font-bold">{{ formatDate(selectedLoan.loanStartDate) }}</p>
+        </div>
+        <div class="flex drawer-row">
+          <p>End Date</p> <p class="font-bold">{{ formatDate(selectedLoan.loanEndDate) }}</p>
+        </div>
+        <div class="flex drawer-row">
+          <p>Status</p> <p class="font-bold"><span class="chip" [ngClass]="getStatusClass(selectedLoan.workflowStatus)">{{ selectedLoan.workflowStatus }}</span></p>
+        </div>
+        <div class="flex drawer-row">
+          <p>Last Update</p> <p class="font-bold">{{ formatDate(selectedLoan.workflowLastUpdate) }}</p>
+        </div>
+      </div>
+    </section>
+    <section class="popup-footer">
+      <div class="flex gap-2">
+        <button cancel class="button-small">Close</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Modal for updating loan status -->
+<div data-popup id="update-status-popup" auto-close>
+  <div class="popup">
+    <section class="popup-header">
+      <span>Update Loan Status</span>
+      <span class="u-icon u-icon-24" cancel>multiply</span>
+    </section>
+    <section class="popup-content">
+      <div *ngIf="selectedLoan" class="flex-column" style="gap: 20px;">
+        <div class="flex drawer-row">
+          <p>Loan ID</p> <p class="font-bold">{{ selectedLoan.sourceLoanId }}</p>
+        </div>
+        <div class="flex drawer-row">
+          <p>Account ID</p> <p class="font-bold">{{ selectedLoan.sourceAccountId }}</p>
+        </div>
+        <div class="flex drawer-row">
+          <p>Amount</p> <p class="font-bold">{{ formatCurrency(selectedLoan.loanAmount) }}</p>
+        </div>
+        <div class="flex drawer-row">
+          <p>Current Status</p> <p class="font-bold"><span class="chip" [ngClass]="getStatusClass(selectedLoan.workflowStatus)">{{ selectedLoan.workflowStatus }}</span></p>
+        </div>
+        <br>
+        <div>
+          <label for="newStatus"><span style="font-weight: bold">New Status</span></label>
+          <select id="newStatus" [(ngModel)]="newStatus">
+            <option value="RECEIVED">RECEIVED</option>
+            <option value="PROCESSING">PROCESSING</option>
+            <option value="APPROVED">APPROVED</option>
+            <option value="REJECTED">REJECTED</option>
+          </select>
+        </div>
+        <div>
+          <label for="newNotes"><span style="font-weight: bold">Processing Notes</span></label>
+          <textarea 
+            id="newNotes" 
+            [(ngModel)]="newNotes"
+            placeholder="Add notes about this status update..."
+          ></textarea>
+        </div>
+      </div>
+    </section>
+    <section class="popup-footer space-between">
+      <div></div>
+      <div class="flex gap-2">
+        <button class="button-small" (click)="updateStatus()">Update Status</button>
+        <button cancel class="button-small outlined">Cancel</button>
+      </div>
+    </section>
+  </div>
+</div>

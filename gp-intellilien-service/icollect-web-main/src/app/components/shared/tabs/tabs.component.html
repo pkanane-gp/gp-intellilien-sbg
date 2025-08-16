@@ -1,0 +1,10 @@
+<div>
+    <ul class="tabs">
+        <li class="tab" [class.active]="tab.active" *ngFor="let tab of tabs" (click)="selectTab(tab)">
+            {{ tab.title }}
+        </li>
+    </ul>
+    <div class="tab-content">
+        <ng-content></ng-content>
+    </div>
+</div>

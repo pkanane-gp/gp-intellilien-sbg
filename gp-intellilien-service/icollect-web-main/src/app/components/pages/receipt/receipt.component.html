@@ -1,0 +1,210 @@
+<div data-popup id="popup">
+    <div class="spinner" style="margin: auto;"></div>
+</div>
+
+<div data-popup id="noReceipt" auto-close>
+    <div class="alert alert-warning no-wrap flex flex-start flex-align-start gap-3" style="margin: auto; width: 30%;">
+        <span class="u-icon u-icon-48 text-warning-normal">o-info-triangle</span>
+        <div class="flex no-wrap gap-2 flex-align-start width-100">
+            <div>
+                <!-- <span class="title"></span> -->
+                <h1 class="heading-1-bold title">This receipt cannot be found</h1>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div  #receiptPDF id="receiptPDF" class="flex-column">
+    <!-- <span>I love Jesus</span> -->
+    <h1 style="font-size: 28px;
+        font-weight: 700;
+        line-height: 1.5;
+        font-family: var(--font-family-bold);">Receipt</h1>
+
+    <div class="receipt-body flex-column" style="margin-top: 1rem; padding: 1rem; gap: .5rem;">
+        <div class="receipt-body-partA flex-column" style="padding: 2rem;">
+            <div class="flex-row space-between" style="margin-bottom: .5rem;">
+                <div style="margin: 1rem; display: flex; margin: auto;">
+                    <img [src]="receiptData?.merchantLogoUrl" alt="" class="text-center" style="max-height: 100px; max-width: 250px;">
+                </div>
+                <div class="flex-column" style="width: 50%;">
+                    <span>Date: {{ (receiptData?.createdAt || "0000-00-00") | date:'mediumDate' }} </span>
+                    <span>Receipt no: {{ receiptData?.receiptNumber || '-' }} </span>
+                    <span>Transaction ID: {{ receiptData?.transactionId || '-' }} </span>
+                    <span>Serving Teller: {{ receiptData?.servingTeller || '-' }} </span>
+                </div>
+            </div>
+            <div class="dashed-line"></div>
+            <div class="receipt-body-table">
+                <table style="border-spacing: 0 1.2rem; width: 100%;">
+                    <colgroup>
+                        <col style=" width: 25%;">
+                        <col style=" width: 35%;">
+                        <col style=" width: 25%;">
+                        <col style=" width: 15%;">
+                    </colgroup>
+                    <tr>
+                        <td>Merchant</td>
+                        <td style="letter-spacing: 0.01px;">{{ receiptData?.merchantName || "-" }}</td>
+                         <!-- <td>RAMANI DISTRIBUTION cO. LTD</td> -->
+                    </tr>
+                    <tr>
+                        <td>Payment</td>
+                        <td style="letter-spacing: 0.01px;">{{ receiptData?.paymentName || "-" }}</td>
+                    </tr>
+                    <tr>
+                        <td>Account ID</td>
+                        <td>{{ receiptData?.accountNumber || "-" }}</td>
+                    </tr>
+                    <tr>
+                        <td>Account Name</td>
+                        <td style="letter-spacing: 0.01px;">{{ receiptData?.accountName || "-" }}</td>
+                    </tr>
+                    <tr>
+                        
+                        <td>Amount Paid</td>
+                        <td>{{ receiptData?.amountPaid || "-" }}</td>
+                        <td>Payment Method</td>
+                        <td style="letter-spacing: 0.01px;">{{ receiptData?.fundingMethod || "-" }}</td>
+                        
+                    </tr>
+                    <!-- <tr>
+                        <td>Payment Method</td>
+                        <td>{{ receiptData?.fundingMethod || "-" }}</td>
+                    </tr> -->
+                    @if (receiptData?.receiptInformation.length > 0) {
+                        <tr>
+                            <td>Extra Information</td>
+                            <td style="letter-spacing: 0.01px;">{{ receiptData?.receiptInformation || "-" }}</td>
+                        </tr>
+                    }
+                    @if (receiptData?.receiptInformation1.length > 0) {
+                        <tr>
+                            <td>Extra Information</td>
+                            <td style="letter-spacing: 0.01px;">{{ receiptData?.receiptInformation1 || "-" }}</td>
+                        </tr>
+                    }
+                    @if (receiptData?.receiptInformation2.length > 0) {
+                        <tr>
+                            <td>Extra Information</td>
+                            <td style="letter-spacing: 0.01px;">{{ receiptData?.receiptInformation2 || "-" }}</td>
+                        </tr>
+                    }
+                    @if (receiptData?.receiptInformation3.length > 0) {
+                        <tr>
+                            <td>Extra Information</td>
+                            <td style="letter-spacing: 0.01px;">{{ receiptData?.receiptInformation3 || "-" }}</td>
+                        </tr>
+                    }
+                    @if (receiptData?.barcode.length > 0) {
+                        <tr>
+                            <td>Barcode</td>
+                            <td>
+                                <img [src]="receiptBarcode" alt="" style="width: 100%;">                                
+                            </td>
+                        </tr>
+                    }
+                </table>
+            </div>
+            <div class="dashed-line"></div>
+            <div class="receipt-body-table">
+                <table style="border-spacing: 0 1.2rem; width: 100%;">
+                    <colgroup>
+                        <col style=" width: 25%;">
+                        <col style=" width: 35%;">
+                        <col style=" width: 25%;">
+                        <col style=" width: 15%;">
+                    </colgroup>
+                    <tr>
+                        <td>Payer Name</td>
+                        <td style="letter-spacing: 0.01px;">{{ receiptData?.payerName || "-" }}</td>
+                        <td>Payer Phone Number</td>
+                        <td>{{ receiptData?.payerPhoneNumber || "-" }}</td>
+                    </tr>
+                    <!-- <tr>
+                        <td>Payer Phone Number</td>
+                        <td>{{ receiptData?.payerPhoneNumber || "-" }}</td>
+                    </tr> -->
+                    <tr>
+                        <td>Payer Email</td>
+                        <td style="letter-spacing: 0.01px;">{{ receiptData?.payerEmail || "-" }}</td>
+                    </tr>                    
+                </table>
+            </div>
+            
+            <div class="flex-column" style="font-style: italic; margin-top: 1rem;">
+                <span style="font-size: 14px; font-weight: 500; line-height: 1.5; font-family: var(--font-family-medium);">Thank you</span>
+                <span style="font-size: 14px; font-weight: 500; line-height: 1.5; font-family: var(--font-family-medium);">If you have a problem send an email to <a href="mailto:support@icollect.com">support&#64;icollect.com</a> or call <a href="tel:+233080010051">+233 080010051 (Toll Free)</a></span>
+            </div>
+
+        </div>
+        <div class="dashed-line"></div>
+        <div class="receipt-body-partA" style="padding: 2rem;">
+            <span style="font-style: italic; font-size: 18px; font-weight: 400; line-height: 1.5; font-family: var(--font-family-regular);">Bank Copy</span>
+            <h2 style="font-size: 25px; font-weight: 500; line-height: 1.5; font-family: var(--font-family-medium);">Receipt no. {{receiptData?.receiptNumber}}</h2>
+            <div class="receipt-body-table">
+                <table style="border-spacing: 0 1.2rem; width: 100%;">
+                    <colgroup>
+                        <col style=" width: 25%;">
+                        <col style=" width: 35%;">
+                        <col style=" width: 25%;">
+                        <col style=" width: 15%;">
+                    </colgroup>
+                    <tr>
+                        <td>Merchant</td>
+                        <td style="letter-spacing: 0.01px;">{{ receiptData?.merchantName || "-" }}</td>
+                         <!-- <td>RAMANI DISTRIBUTION cO. LTD</td> -->
+                    </tr>
+                    <tr>
+                        <td>Payment</td>
+                        <td style="letter-spacing: 0.01px;">{{ receiptData?.paymentName || "-" }}</td>
+                    </tr>
+                    <tr>
+                        <td>Transaction Date</td>
+                        <td style="letter-spacing: 0.01px;">{{ (receiptData?.createdAt || "0000-00-00") | date:'mediumDate' }}</td>
+                    </tr>
+                    <tr>
+                        <td>Transaction ID</td>
+                        <td>{{ receiptData?.transactionId || "-" }}</td>
+                    </tr>
+                    <tr>
+                        <td>Account ID</td>
+                        <td>{{ receiptData?.accountNumber || "-" }}</td>
+                    </tr>
+                    <tr>
+                        <td>Account Name</td>
+                        <td style="letter-spacing: 0.01px;">{{ receiptData?.accountName || "-" }}</td>
+                    </tr>
+                    <tr>
+                        <td>Amount Paid</td>
+                        <td>{{ receiptData?.amountPaid || "-" }}</td>
+                        <td>Payment Method</td>
+                        <td style="letter-spacing: 0.01px;">{{ receiptData?.fundingMethod || "-" }}</td>
+                    </tr>
+                    <!-- <tr>
+                        <td>Payment Method</td>
+                        <td>{{ receiptData?.fundingMethod || "-" }}</td>
+                    </tr> -->
+                    <tr>
+                        <td>Payer Name</td>
+                        <td style="letter-spacing: 0.01px;">{{ receiptData?.payerName || "-" }}</td>
+                        <td>Payer Phone Number</td>
+                        <td>{{ receiptData?.payerPhoneNumber || "-" }}</td>
+                    </tr>
+                    <!-- <tr>
+                        <td>Payer Phone Number</td>
+                        <td>{{ receiptData?.payerPhoneNumber || "-" }}</td>
+                    </tr> -->
+                    <tr>
+                        <td>Payer Email</td>
+                        <td style="letter-spacing: 0.01px;">{{ receiptData?.payerEmail || "-" }}</td>
+                    </tr>
+                    <tr>
+                        <td>Serving Teller</td>
+                        <td style="letter-spacing: 0.01px;">{{ receiptData?.servingTeller || "-" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

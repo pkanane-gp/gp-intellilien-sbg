@@ -1,0 +1,18 @@
+<!-- icollect Progress Bar - Exact Copy -->
+<div class="progress-bar">
+    @for (step of steps; track step; let i = $index) {
+    <div class="progress-step" [class.completed]="i < activeIndex" [class.active]="i === activeIndex">
+        <div class="step-circle">
+            @if (i < activeIndex) {
+                <span class="u-icon u-icon-16">o-check</span>
+            } @else {
+                <span>{{ i + 1 }}</span>
+            }
+        </div>
+        <span class="step-label">{{ step.title }}</span>
+        @if (i < steps.length - 1) {
+            <div class="step-line" [class.completed]="i < activeIndex"></div>
+        }
+    </div>
+    }
+</div>

@@ -1,0 +1,128 @@
+<div class="login-container">
+  <div class="login-layout">
+    <!-- Left Column - Login Form -->
+    <div class="login-form-section">
+      <div class="login-brand">
+        <img src="assets/images/default-logo.png" alt="GP Brokerage" class="brand-logo">
+        <h1 class="heading-2-bold">
+          {{ currentStep === 'login' ? 'Login to your Account' : 'Enter MFA Code' }}
+        </h1>
+        <p class="base-regular text-grey-normal" *ngIf="currentStep === 'login'">
+          Don't have account? <a href="#" class="link-like">Create Account</a>
+        </p>
+        <p class="base-regular text-grey-normal" *ngIf="currentStep === 'mfa'">
+          Enter the 6-digit code from your authenticator app for <strong>{{ userEmail }}</strong>
+        </p>
+      </div>
+
+      <!-- Success/Error Messages -->
+      <div *ngIf="success" class="alert alert-success">
+        {{ success }}
+        <button class="alert-close" (click)="clearMessages()">×</button>
+      </div>
+
+      <div *ngIf="error" class="alert alert-error">
+        {{ error }}
+        <button class="alert-close" (click)="clearMessages()">×</button>
+      </div>
+
+      <!-- Login Form -->
+      <form *ngIf="currentStep === 'login'" [formGroup]="loginForm" (ngSubmit)="onLogin()" class="login-form">
+        <div class="form-group">
+          <label for="email" class="base-medium">Email Address</label>
+          <input type="email" id="email" formControlName="email" class="form-control"
+            [class.input-error]="isFieldInvalid('email')" placeholder="Placeholder">
+          <div *ngIf="isFieldInvalid('email')" class="form-error">
+            {{ getFieldError('email') }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="base-medium">Password</label>
+          <div class="password-input-container">
+            <input [type]="showPassword ? 'text' : 'password'" id="password" formControlName="password"
+              class="form-control" [class.input-error]="isFieldInvalid('password')" placeholder="Placeholder">
+            <button type="button" class="password-toggle-btn" (click)="togglePasswordVisibility()"
+              [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+              [title]="'Current state: ' + (showPassword ? 'visible (o-eye-slash)' : 'hidden (o-eye)')">
+              <span #eyeIcon class="u-icon u-icon-16">{{ showPassword ? 'o-eye-slash' : 'o-eye' }}</span>
+            </button>
+          </div>
+          <div *ngIf="isFieldInvalid('password')" class="form-error">
+            {{ getFieldError('password') }}
+          </div>
+        </div>
+
+        <div class="form-options">
+          <span></span> <!-- Empty span to maintain layout -->
+          <a href="#" class="link-like base-regular">Forgot password?</a>
+        </div>
+
+        <div *ngIf="failedLoginAttempts >= 2" id="hcaptcha-container" class="form-group"></div>
+
+        <button type="submit" class="btn btn-primary btn-full" [disabled]="loading || loginForm.invalid">
+          <span *ngIf="loading" class="spinner"></span>
+          {{ loading ? 'Login' : 'Login' }}
+        </button>
+      </form>
+
+      <!-- MFA Form -->
+      <form *ngIf="currentStep === 'mfa'" [formGroup]="mfaForm" (ngSubmit)="onMfaVerify()" class="login-form">
+        <div class="form-group">
+          <label for="mfaCode" class="base-medium">6-Digit MFA Code</label>
+          <input type="text" id="mfaCode" formControlName="code" class="form-control mfa-input"
+            [class.input-error]="mfaForm.get('code')?.invalid && mfaForm.get('code')?.touched"
+            placeholder="000000" maxlength="6" autocomplete="one-time-code">
+          <div *ngIf="mfaForm.get('code')?.invalid && mfaForm.get('code')?.touched" class="form-error">
+            Please enter a valid 6-digit code from your authenticator app.
+          </div>
+          <p class="form-help">
+            💡 The code changes every 30 seconds. Enter the current code from your authenticator app.
+          </p>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-full" [disabled]="loading || mfaForm.invalid">
+            <span *ngIf="loading" class="spinner"></span>
+            {{ loading ? 'Verifying...' : 'Verify & Login' }}
+          </button>
+          
+          <button type="button" class="btn btn-secondary btn-full" (click)="goBackToLogin()" [disabled]="loading">
+            ← Back to Login
+          </button>
+        </div>
+      </form>
+
+      <div class="powered-by">
+        <a href="https://greyparrot.io" target="_blank" rel="noopener noreferrer">
+          <span>powered by</span>
+          <img src="assets/images/gp-logo.png" alt="GreyParrot Logo" class="powered-by-logo">
+        </a>
+      </div>
+    </div>
+
+    <!-- Right Column - Image Slider (Hidden on mobile) -->
+    <div class="login-image-section">
+      <div class="image-slider">
+        <div class="slider-container">
+          <div *ngFor="let slide of slides; let i = index" class="slide" [class.active]="currentSlide === i">
+            <div class="slide-content">
+              <div class="slide-icon">
+                <span class="u-icon u-icon-48" [class]="slide.icon"></span>
+              </div>
+              <h3 class="heading-4-bold">{{ slide.title }}</h3>
+              <p class="base-regular">{{ slide.description }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slider Indicators -->
+        <div class="slider-indicators">
+          <button *ngFor="let slide of slides; let i = index" class="indicator" [class.active]="currentSlide === i"
+            (click)="goToSlide(i)">
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

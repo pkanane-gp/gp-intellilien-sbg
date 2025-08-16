@@ -1,0 +1,260 @@
+<div class="container">
+  <div class="mt-4">
+    <h2 class="heading-2-medium text-grey-dark">Audit Trails</h2>
+    <p class="text-grey-normal">View and search system activity logs</p>
+
+    <!-- Error Message -->
+    <div *ngIf="error" class="alert alert-error mb-4">
+      <div class="flex gap-3">
+        <span class="u-icon u-icon-24 text-error-normal">x-circle</span>
+        <span>{{ error }}</span>
+      </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="bordered-box mb-4">
+      <div class="p-4 border-bottom">
+        <h3 class="heading-3-medium text-grey-dark">Filters</h3>
+      </div>
+      <div class="p-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+          <!-- Search -->
+          <div>
+            <label class="label">Search</label>
+            <input type="text" 
+                   [(ngModel)]="searchTerm" 
+                   placeholder="Search logs..."
+                   class="bordered-box w-full">
+          </div>
+
+          <!-- Event Type Filter -->
+          <div>
+            <label class="label">Event Type</label>
+            <select [(ngModel)]="selectedEventType" class="bordered-box w-full">
+              <option value="">All Event Types</option>
+              <option *ngFor="let eventType of availableEventTypes" [value]="eventType">{{ eventType }}</option>
+            </select>
+          </div>
+
+          <!-- Event Category Filter -->
+          <div>
+            <label class="label">Category</label>
+            <select [(ngModel)]="selectedEventCategory" class="bordered-box w-full">
+              <option value="">All Categories</option>
+              <option *ngFor="let category of availableEventCategories" [value]="category">{{ category }}</option>
+            </select>
+          </div>
+
+          <!-- Resource Type Filter -->
+          <div>
+            <label class="label">Resource Type</label>
+            <select [(ngModel)]="selectedResourceType" class="bordered-box w-full">
+              <option value="">All Resource Types</option>
+              <option *ngFor="let resourceType of availableResourceTypes" [value]="resourceType">{{ resourceType }}</option>
+            </select>
+          </div>
+
+          <!-- Action Filter -->
+          <div>
+            <label class="label">Action</label>
+            <select [(ngModel)]="selectedAction" class="bordered-box w-full">
+              <option value="">All Actions</option>
+              <option *ngFor="let action of availableActions" [value]="action">{{ action }}</option>
+            </select>
+          </div>
+
+          <!-- Outcome Filter -->
+          <div>
+            <label class="label">Outcome</label>
+            <select [(ngModel)]="selectedOutcome" class="bordered-box w-full">
+              <option value="">All Outcomes</option>
+              <option *ngFor="let outcome of availableOutcomes" [value]="outcome">{{ outcome }}</option>
+            </select>
+          </div>
+
+          <!-- Severity Filter -->
+          <div>
+            <label class="label">Severity</label>
+            <select [(ngModel)]="selectedSeverity" class="bordered-box w-full">
+              <option value="">All Severities</option>
+              <option *ngFor="let severity of availableSeverities" [value]="severity">{{ severity }}</option>
+            </select>
+          </div>
+
+          <!-- User Filter -->
+          <div>
+            <label class="label">User</label>
+            <select [(ngModel)]="selectedUser" class="bordered-box w-full">
+              <option value="">All Users</option>
+              <option *ngFor="let user of availableUsers" [value]="user">{{ user }}</option>
+            </select>
+          </div>
+
+          <!-- Date From -->
+          <div>
+            <label class="label">Date From</label>
+            <input type="datetime-local" 
+                   [(ngModel)]="dateFrom" 
+                   class="bordered-box w-full">
+          </div>
+
+          <!-- Date To -->
+          <div>
+            <label class="label">Date To</label>
+            <input type="datetime-local" 
+                   [(ngModel)]="dateTo" 
+                   class="bordered-box w-full">
+          </div>
+
+          <!-- Organization Filter (Only for Master Organization Users) -->
+          <div *ngIf="showOrganizationFilter">
+            <label class="label">Organization</label>
+            <select [(ngModel)]="selectedOrganization" class="bordered-box w-full">
+              <option value="">All Organizations</option>
+              <option *ngFor="let org of availableOrganizations" [value]="org.organization_id">
+                {{ org.organization_name }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button class="button primary" (click)="applyFilters()">
+            <span class="u-icon u-icon-16">search</span>
+            Apply Filters
+          </button>
+          <button class="button outlined" (click)="clearFilters()">
+            <span class="u-icon u-icon-16">x</span>
+            Clear Filters
+          </button>
+          <button class="button primary" (click)="refreshAuditLogs()" [disabled]="loading">
+            <span class="u-icon u-icon-16" [class.fa-spin]="loading">refresh</span>
+            {{ loading ? 'Refreshing...' : 'Refresh' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="text-center p-4">
+      <div class="spinner"></div>
+      <p class="text-grey-normal mt-2">Loading audit logs...</p>
+    </div>
+
+    <!-- Results Summary -->
+    <div *ngIf="!loading" class="mb-4">
+      <p class="text-grey-normal">
+        Showing {{ (currentPage - 1) * pageSize + 1 }} - {{ getDisplayEndRecord() }}
+        of {{ totalRecords }} audit logs
+      </p>
+    </div>
+
+    <!-- Audit Logs Table -->
+    <div *ngIf="!loading" class="bordered-box">
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>User</th>
+              <th>Role</th>
+              <th *ngIf="showOrganizationFilter">Organization</th>
+              <th>Event Type</th>
+              <th>Action</th>
+              <th>Resource</th>
+              <th>Outcome</th>
+              <th>Severity</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let log of filteredLogs || []; trackBy: trackByLog">
+              <td>
+                <span class="text-small">{{ formatTimestamp(log.event_timestamp) }}</span>
+              </td>
+              <td>
+                <div>
+                  <div class="text-medium">{{ log.user_name || 'System' }}</div>
+                  <div class="text-small text-grey-normal">{{ log.user_email || 'N/A' }}</div>
+                </div>
+              </td>
+              <td>
+                <span *ngIf="log.user_role">{{ log.user_role }}</span>
+                <span class="text-small text-grey-normal" *ngIf="!log.user_role">-</span>
+              </td>
+              <td *ngIf="showOrganizationFilter">
+                <span class="text-small">{{ log.organization_name || 'N/A' }}</span>
+              </td>
+              <td>
+                <span class="text-small">{{ log.event_type }}</span>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="getActionBadgeClass(log.action || '')">{{ log.action }}</span>
+              </td>
+              <td>
+                <div>
+                  <div class="text-medium">{{ log.resource_type }}</div>
+                  <div class="text-small text-grey-normal">{{ log.resource_id || 'N/A' }}</div>
+                </div>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="getOutcomeBadgeClass(log.outcome || '')">
+                  {{ log.outcome || '-' }}
+                </span>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="getSeverityBadgeClass(log.severity || '')">
+                  {{ log.severity || '-' }}
+                </span>
+              </td>
+              <td>
+                <button
+                  class="details-button"
+                  (click)="openAuditDetails(log)"
+                  title="View details">
+                  <span class="u-icon u-icon-16">info-circle</span>
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredLogs?.length === 0">
+              <td [attr.colspan]="showOrganizationFilter ? 10 : 9" class="text-center text-grey-normal p-4">
+                No audit logs found matching your criteria.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div *ngIf="!loading && totalPages > 1" class="flex justify-center mt-4">
+      <nav class="pagination">
+        <button class="pagination-btn" 
+                [disabled]="currentPage === 1" 
+                (click)="changePage(currentPage - 1)">
+          <span class="u-icon u-icon-16">chevron-left</span>
+        </button>
+        
+        <button *ngFor="let page of getPageNumbers()" 
+                class="pagination-btn"
+                [class.active]="page === currentPage"
+                (click)="changePage(page)">
+          {{ page }}
+        </button>
+        
+        <button class="pagination-btn" 
+                [disabled]="currentPage === totalPages" 
+                (click)="changePage(currentPage + 1)">
+          <span class="u-icon u-icon-16">chevron-right</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<!-- Audit Details Drawer -->
+<app-audit-details-drawer
+  [isOpen]="isAuditDetailsOpen"
+  [auditEvent]="selectedAuditEvent"
+  (closeDrawer)="closeAuditDetails()">
+</app-audit-details-drawer>

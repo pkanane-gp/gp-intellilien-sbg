@@ -1,0 +1,66 @@
+name: iCollect web deployment
+
+permissions:
+    contents: read
+    packages: write
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://npm.pkg.github.com/
+          
+      - name: Install Dependencies
+        run: npm install
+        continue-on-error: true
+
+      - name: Inject environment variables
+        run: ./update_env.sh ${{secrets.ICOLLECT_API_URL}} ${{secrets.ICOLLECT_KEYCLOAK_CLIENT_ID}} ${{secrets.ICOLLECT_KEYCLOAK_URL}} ${{secrets.ICOLLECT_KEYCLOAK_REALM}} ${{secrets.ICOLLECT_KEYCLOAK_CLIENT_SECRET}}
+
+      - name: Update version file
+        run: ./update_version.sh Staging ${{ github.ref_name }}
+
+      - name: Build
+        run: npm run prod-build
+
+      - name: Login to Github Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+        
+      - name: Dockerize and Push to Registry
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          file: ./Dockerfile
+          tags: ghcr.io/greyparrotio/icollect-web/app:${{github.ref_name}}
+
+      # - name: Create new_compressed.tar.xz from /usr/share/nginx/html
+      #   run: |
+      #     IMAGE_ID=ghcr.io/greyparrotio/icollect-web/app:${{github.ref_name}}
+      #     CONTAINER_ID=$(docker create $IMAGE_ID)
+      #     docker cp $CONTAINER_ID:/usr/share/nginx/html ./collections-management-system-internal-v2
+      #     docker rm $CONTAINER_ID
+      #     tar -cJf icollect_web_${{ github.ref_name }}.tar.xz collections-management-system-internal-v2
+
+      # - name: Upload tar.xz to GitHub Release
+      #   uses: softprops/action-gh-release@v1
+      #   with:
+      #     tag_name: ${{ github.ref_name }}
+      #     files: icollect_web_${{ github.ref_name }}.tar.xz
+      #   env:
+      #     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

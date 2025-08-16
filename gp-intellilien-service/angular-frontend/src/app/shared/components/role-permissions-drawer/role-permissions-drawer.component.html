@@ -1,0 +1,133 @@
+<!-- Drawer Overlay -->
+<div 
+  class="drawer-overlay" 
+  [class.open]="isOpen" 
+  (click)="onOverlayClick($event)"
+  *ngIf="isOpen">
+  
+  <!-- Drawer Content -->
+  <div class="drawer-content" [class.open]="isOpen">
+    
+    <!-- Drawer Header -->
+    <div class="drawer-header">
+      <div class="flex-column gap-1">
+        <h2 class="text-xlarge text-bold">{{ roleName }} Role Permissions</h2>
+        <p class="text-small text-gray-600">{{ getRoleDescription() }}</p>
+        <div class="flex-row gap-2 align-center mt-1">
+          <span class="badge badge-primary">{{ getPermissionCount() }} permissions</span>
+          <span class="text-small text-gray-500">Default role configuration</span>
+        </div>
+      </div>
+      <button 
+        class="close-button" 
+        (click)="onClose()"
+        aria-label="Close drawer">
+        <span class="u-icon u-icon-24">x</span>
+      </button>
+    </div>
+
+    <!-- Drawer Body -->
+    <div class="drawer-body">
+      
+      <!-- Loading State -->
+      <div *ngIf="loading" class="loading-container">
+        <div class="flex-column gap-2 align-center">
+          <div class="spinner"></div>
+          <p class="text-gray-600">Loading {{ roleName }} permissions...</p>
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <div *ngIf="error && !loading" class="error-container">
+        <div class="flex-column gap-2 align-center">
+          <span class="u-icon u-icon-48 text-error-normal">alert-triangle</span>
+          <p class="text-error-normal">{{ error }}</p>
+          <button class="btn btn-outline" (click)="loadRolePermissions()">Try Again</button>
+        </div>
+      </div>
+
+      <!-- Permissions Content -->
+      <div *ngIf="!loading && !error" class="permissions-content">
+        
+        <!-- Permission Categories -->
+        <div *ngFor="let category of getCategories()" class="permission-category">
+          
+          <!-- Category Header -->
+          <div class="category-header">
+            <h3 class="text-large text-bold">{{ category }}</h3>
+            <span class="badge badge-outline">{{ categorizedPermissions[category].length }} permissions</span>
+          </div>
+
+          <!-- Permissions Grid -->
+          <div class="permissions-grid">
+            <div 
+              *ngFor="let permission of categorizedPermissions[category]" 
+              class="permission-card">
+              
+              <!-- Permission Header -->
+              <div class="permission-header">
+                <div class="flex-row gap-2 align-center">
+                  <span class="permission-icon">
+                    <span class="u-icon u-icon-16 text-primary-normal">shield-check</span>
+                  </span>
+                  <span class="permission-name text-bold">{{ permission.name }}</span>
+                </div>
+                <span class="permission-badge badge badge-small badge-success">Granted</span>
+              </div>
+
+              <!-- Permission Description -->
+              <p class="permission-description text-small text-gray-600">
+                {{ permission.description }}
+              </p>
+
+              <!-- Permission Details -->
+              <div class="permission-details">
+                <div class="flex-row gap-3">
+                  <span class="detail-item">
+                    <span class="detail-label">Resource:</span>
+                    <span class="detail-value">{{ permission.resource }}</span>
+                  </span>
+                  <span class="detail-item">
+                    <span class="detail-label">Action:</span>
+                    <span class="detail-value">{{ permission.action }}</span>
+                  </span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="getCategories().length === 0" class="empty-state">
+          <div class="flex-column gap-2 align-center">
+            <span class="u-icon u-icon-48 text-gray-400">shield-off</span>
+            <h3 class="text-large text-bold text-gray-600">No Permissions Found</h3>
+            <p class="text-gray-500">This role doesn't have any permissions assigned.</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Drawer Footer -->
+    <div class="drawer-footer">
+      <div class="flex-row gap-2 justify-between align-center">
+        <div class="flex-column">
+          <p class="text-small text-gray-600">
+            These are the default permissions for the <strong>{{ roleName }}</strong> role.
+          </p>
+          <p class="text-small text-gray-500">
+            Organization-specific overrides can modify these permissions.
+          </p>
+        </div>
+        <button class="btn btn-primary" (click)="onClose()">
+          Got it
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

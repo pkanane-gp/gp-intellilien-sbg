@@ -1,0 +1,441 @@
+<div>
+    <h2 class="heading-2-medium text-grey-dark">Approvals Management</h2>
+    <br><br>
+    <div>
+        <app-tabs>
+            <app-tab title="Pending requests">
+                <br>
+                <div>
+                    <div class="date-input bg-transparent">
+                        <div (change)="filterPendingRequests($event)">
+                            <x-calendar data-icon="o-calendar" type="range" months-to-show="2" placeholder="Start Date - End Date" height="48px"></x-calendar>
+                        </div>
+                        <button class="button-small height-48 width-90" (click)="filterApprovalRequests('pending')">
+                            <span>Apply</span>
+                        </button>
+                        <button class="outlined button-small height-48 width-90" *ngIf="isPendingRequestFiltered" (click)="clearDateFilter('pending')">
+                            <span>Clear</span>
+                        </button>
+                    </div>
+                    <div class="align-right">
+                        <input type="text" placeholder="search" id="pending-approvals-search" class="search-input">
+                    </div>
+                    <br>
+                    <br>
+                    <div (xTableCustomViewPendingRequest)="viewPendingRequest($event)" (xTableCustomApproveRequest)="openApproveRequestModal($event)" (xTableCustomDeclineRequest)="openDeclineRequestModal($event)">
+                        <x-table id="pending-approvals-table" class="pending-approvals-table"></x-table>
+                    </div>
+                </div>
+            </app-tab>
+            <app-tab title="Approved requests">
+                <br>
+                <div>
+                    <div class="date-input bg-transparent">
+                        <div (change)="filterPendingRequests($event)">
+                            <x-calendar data-icon="o-calendar" type="range" months-to-show="2" placeholder="Start Date - End Date" height="48px"></x-calendar>
+                        </div>
+                        <button class="button-small height-48 width-90" (click)="filterApprovalRequests('approved')"> 
+                            <span>Apply</span>
+                        </button>
+                        <button class="outlined button-small height-48 width-90" *ngIf="isApprovedRequestFiltered" (click)="clearDateFilter('approved')">
+                            <span>Clear</span>
+                        </button>
+                    </div>
+                    <div class="align-right">
+                        <input type="text" placeholder="search" id="approved-requests-search" class="search-input">
+                    </div>
+                    <br>
+                    <br>
+                    <div (xTableCustomViewApprovedrequest)="viewApprovedRequest($event)">
+                        <x-table id="approved-requests-table" class="approved-requests-table"></x-table>
+                    </div>
+                </div>
+            </app-tab>
+            <app-tab title="Declined requests">
+                <br>
+                <div>
+                    <div class="date-input bg-transparent">
+                        <div (change)="filterPendingRequests($event)">
+                            <x-calendar data-icon="o-calendar" type="range" months-to-show="2" placeholder="Start Date - End Date" height="48px"></x-calendar>
+                        </div>
+                        <button class="button-small height-48 width-90" (click)="filterApprovalRequests('declined')">
+                            <span>Apply</span>
+                        </button>
+                        <button class="outlined button-small height-48 width-90" *ngIf="isDeclinedRequestFiltered" (click)="clearDateFilter('declined')">
+                            <span>Clear</span>
+                        </button>
+                    </div>
+                    <div class="align-right">
+                        <input type="text" placeholder="search" id="declined-requests-search" class="search-input">
+                    </div>
+                    <br>
+                    <br>
+                    <div (xTableCustomViewDeclinedrequest)="viewDeclinedRequest($event)">
+                        <x-table id="declined-requests-table" class="declined-requests-table"></x-table>
+                    </div>
+                </div>
+            </app-tab>
+            <app-tab title="Expired requests">
+                <br>
+                <div>
+                    <div class="date-input bg-transparent">
+                        <div (change)="filterPendingRequests($event)">
+                            <x-calendar data-icon="o-calendar" type="range" months-to-show="2" placeholder="Start Date - End Date" height="48px"></x-calendar>
+                        </div>
+                        <button class="button-small height-48 width-90" (click)="filterApprovalRequests('expired')">
+                            <span>Apply</span>
+                        </button>
+                        <button class="outlined button-small height-48 width-90" *ngIf="isExpiredRequestFiltered" (click)="clearDateFilter('expired')">
+                            <span>Clear</span>
+                        </button>
+                    </div>
+                    <div class="align-right">
+                        <input type="text" placeholder="search" id="expired-requests-search" class="search-input">
+                    </div>
+                    <br>
+                    <br>
+                    <div (xTableCustomViewExpiredrequest)="viewExpiredRequest($event)">
+                        <x-table id="expired-requests-table" class="expired-requests-table"></x-table>
+                    </div>
+                </div>
+            </app-tab>
+        </app-tabs>
+    </div>
+</div>            
+
+
+<div data-popup id="view-request-popup" auto-close>
+    <div class="popup">
+        <section class="popup-header">
+            <span>View Request</span>
+            <span class="u-icon u-icon-24" cancel>multiply</span>
+        </section>
+        <section class="popup-content">
+            <!-- <h4>Request Details</h4> -->
+            <div class="flex-column" style="gap: 20px;">
+                <div class="flex drawer-row">
+                    <p>Type</p> <p class="font-bold">{{pendingRequestData?.type}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Date Created</p> <p class="font-bold">{{pendingRequestData?.dateCreated}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Transaction ID</p> <p class="font-bold">{{pendingRequestData?.transactionID}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Requestor</p> <p class="font-bold">{{pendingRequestData?.requester}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Amount</p> <p class="font-bold">{{pendingRequestData?.amount}}</p>
+                </div>
+                <!-- <div class="flex drawer-row">
+                    <p>Payment Method</p> <p class="font-bold">{{pendingRequestData?.namespace}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Credit Account</p> <p class="font-bold">{{pendingRequestData?.merchant}}</p>
+                </div> -->
+                <div class="flex drawer-row">
+                    <p>Reversal Reason</p> <p class="font-bold">{{pendingRequestData?.reason}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Payer Name</p> <p class="font-bold">{{pendingRequestData?.namespace}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Payer Phone Number</p> <p class="font-bold">{{pendingRequestData?.accountNumber}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Payer Email</p> <p class="font-bold">{{pendingRequestData?.namespace}}</p>
+                </div>
+            </div>
+        </section>
+        <section class="popup-footer space-between">
+            <!-- <button cancel class="flat button-small">Cancel</button> -->
+            <div class="flex gap-2">
+                <!-- <button disabled class="button-small">Approve</button> -->
+                <button cancel class="button-small">Close</button>
+            </div>
+        </section>
+    </div>
+</div>
+
+
+<div data-popup id="approve-request-popup" auto-close>
+    <div class="popup">
+        <section class="popup-header">
+            <span>Approve Request</span>
+            <span class="u-icon u-icon-24" cancel>multiply</span>
+        </section>
+        <section class="popup-content">
+            <!-- <h4>Reversal Details</h4> -->
+            <div class="flex-column" style="gap: 20px;">
+                <div class="flex drawer-row">
+                    <p>Type</p> <p class="font-bold">{{pendingRequestData?.type}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Date Created</p> <p class="font-bold">{{pendingRequestData?.dateCreated}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Transaction ID</p> <p class="font-bold">{{pendingRequestData?.transactionID}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Requestor</p> <p class="font-bold">{{pendingRequestData?.requester}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Amount</p> <p class="font-bold">{{pendingRequestData?.amount}}</p>
+                </div>
+                <!-- <div class="flex drawer-row">
+                    <p>Payment Method</p> <p class="font-bold">{{pendingRequestData?.namespace}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Credit Account</p> <p class="font-bold">{{pendingRequestData?.merchant}}</p>
+                </div> -->
+                <div class="flex drawer-row">
+                    <p>Reversal Reason</p> <p class="font-bold">{{pendingRequestData?.reason}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Payer Name</p> <p class="font-bold">{{pendingRequestData?.namespace}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Payer Phone Number</p> <p class="font-bold">{{pendingRequestData?.accountNumber}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Payer Email</p> <p class="font-bold">{{pendingRequestData?.namespace}}</p>
+                </div>
+            </div>
+        </section>
+        <section class="popup-footer space-between">
+            <div></div>
+            <!-- <button cancel class="flat button-small">Cancel</button> -->
+            <div class="flex gap-2">
+                <button class="button-small" (click)="approveRequest()">Approve</button>
+                <button cancel class="button-small outlined">Cancel</button>
+            </div>
+        </section>
+    </div>
+</div>
+
+
+<div data-popup id="decline-request-popup" auto-close>
+    <div class="popup">
+        <section class="popup-header">
+            <span>Decline Request</span>
+            <span class="u-icon u-icon-24" cancel>multiply</span>
+        </section>
+        <section class="popup-content">
+            <!-- <h4>Reversal Details</h4> -->
+            <div class="flex-column" style="gap: 20px;">
+                <div class="flex drawer-row">
+                    <p>Type</p> <p class="font-bold">{{pendingRequestData?.type}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Date Created</p> <p class="font-bold">{{pendingRequestData?.dateCreated}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Transaction ID</p> <p class="font-bold">{{pendingRequestData?.transactionID}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Requestor</p> <p class="font-bold">{{pendingRequestData?.requester}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Amount</p> <p class="font-bold">{{pendingRequestData?.amount}}</p>
+                </div>
+                <!-- <div class="flex drawer-row">
+                    <p>Payment Method</p> <p class="font-bold">{{pendingRequestData?.namespace}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Credit Account</p> <p class="font-bold">{{pendingRequestData?.merchant}}</p>
+                </div> -->
+                <div class="flex drawer-row">
+                    <p>Reversal Reason</p> <p class="font-bold">{{pendingRequestData?.reason}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Payer Name</p> <p class="font-bold">{{pendingRequestData?.namespace}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Payer Phone Number</p> <p class="font-bold">{{pendingRequestData?.accountNumber}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Payer Email</p> <p class="font-bold">{{pendingRequestData?.namespace}}</p>
+                </div>
+                <br>
+                <div>
+                    <label for="message"><span style="font-weight: bold">Kindly give a reason for declining request</span></label>
+                    <textarea name="message" id="message"></textarea>
+                </div>
+            </div>
+        </section>
+        <section class="popup-footer space-between">
+            <div></div>
+            <div class="flex gap-2">
+                <button class="button-small error" (click)="declineRequest()">Decline</button>
+                <button cancel class="button-small outlined">Cancel</button>
+            </div>
+        </section>
+    </div>
+</div>
+
+
+<div data-popup id="view-approved-request" auto-close>
+    <div class="popup">
+        <section class="popup-header">
+            <span>Approved Request</span>
+            <span class="u-icon u-icon-24" cancel>multiply</span>
+        </section>
+        <section class="popup-content">
+            <div class="flex-column" style="gap: 20px;">
+                <div class="flex drawer-row">
+                    <p>Type</p> <p class="font-bold">{{pendingRequestData?.type}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Date Created</p> <p class="font-bold">{{pendingRequestData?.dateCreated}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Transaction ID</p> <p class="font-bold">{{pendingRequestData?.transactionID}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Requestor</p> <p class="font-bold">{{pendingRequestData?.requester}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Amount</p> <p class="font-bold">{{pendingRequestData?.amount}}</p>
+                </div>
+                <!-- <div class="flex drawer-row">
+                    <p>Payment Method</p> <p class="font-bold">{{pendingRequestData?.namespace}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Credit Account</p> <p class="font-bold">{{pendingRequestData?.merchant}}</p>
+                </div> -->
+                <div class="flex drawer-row">
+                    <p>Reversal Reason</p> <p class="font-bold">{{pendingRequestData?.reason}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Payer Name</p> <p class="font-bold">{{pendingRequestData?.namespace}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Payer Phone Number</p> <p class="font-bold">{{pendingRequestData?.accountNumber}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Payer Email</p> <p class="font-bold">{{pendingRequestData?.namespace}}</p>
+                </div>
+            </div>
+        </section>
+        <section class="popup-footer space-between">
+            <!-- <button cancel class="flat button-small">Cancel</button> -->
+            <div class="flex gap-2">
+                <!-- <button disabled class="button-small outlined"><span class="u-icon u-icon-16">upload</span>Export</button> -->
+                <button cancel class="button-small">Close</button>
+            </div>
+        </section>
+    </div>
+</div>
+
+
+<div data-popup id="view-declined-request" auto-close>
+    <div class="popup">
+        <section class="popup-header">
+            <span>Declined Request</span>
+            <span class="u-icon u-icon-24" cancel>multiply</span>
+        </section>
+        <section class="popup-content">
+            <div class="flex-column" style="gap: 20px;">
+                <div class="flex drawer-row">
+                    <p>Type</p> <p class="font-bold">{{pendingRequestData?.type}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Date Created</p> <p class="font-bold">{{pendingRequestData?.dateCreated}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Transaction ID</p> <p class="font-bold">{{pendingRequestData?.transactionID}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Requestor</p> <p class="font-bold">{{pendingRequestData?.requester}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Authorizer</p> <p class="font-bold">{{pendingRequestData?.authorizer}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Amount</p> <p class="font-bold">{{pendingRequestData?.amount}}</p>
+                </div>
+                <!-- <div class="flex drawer-row">
+                    <p>Payment Method</p> <p class="font-bold">{{pendingRequestData?.namespace}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Credit Account</p> <p class="font-bold">{{pendingRequestData?.merchant}}</p>
+                </div> -->
+                <div class="flex drawer-row">
+                    <p>Reversal Reason</p> <p class="font-bold">{{pendingRequestData?.reason}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Payer Name</p> <p class="font-bold">{{pendingRequestData?.namespace}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Payer Phone Number</p> <p class="font-bold">{{pendingRequestData?.accountNumber}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Payer Email</p> <p class="font-bold">{{pendingRequestData?.namespace}}</p>
+                </div>
+            </div>
+        </section>
+        <section class="popup-footer space-between">
+            <!-- <button cancel class="flat button-small">Cancel</button> -->
+            <div class="flex gap-2">
+                <!-- <button disabled class="button-small outlined"><span class="u-icon u-icon-16">upload</span>Export</button> -->
+                <button cancel class="button-small">Close</button>
+            </div>
+        </section>
+    </div>
+</div>
+
+
+<div data-popup id="view-expired-request" auto-close>
+    <div class="popup">
+        <section class="popup-header">
+            <span>View Request</span>
+            <span class="u-icon u-icon-24" cancel>multiply</span>
+        </section>
+        <section class="popup-content">
+            <h4>Request Details</h4>
+            <div class="flex-column" style="gap: 20px;">
+                <div class="flex drawer-row">
+                    <p>Type</p> <p class="font-bold">{{expiredRequestData?.type}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Date Created</p> <p class="font-bold">{{expiredRequestData?.dateCreated}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Transaction ID</p> <p class="font-bold">{{expiredRequestData?.transactionID}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Requestor</p> <p class="font-bold">{{expiredRequestData?.requester}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Amount</p> <p class="font-bold">{{expiredRequestData?.amount}}</p>
+                </div>
+                <!-- <div class="flex drawer-row">
+                    <p>Payment Method</p> <p class="font-bold">{{pendingRequestData?.namespace}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Credit Account</p> <p class="font-bold">{{pendingRequestData?.merchant}}</p>
+                </div> -->
+                <div class="flex drawer-row">
+                    <p>Reversal Reason</p> <p class="font-bold">{{expiredRequestData?.reason}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Payer Name</p> <p class="font-bold">{{expiredRequestData?.namespace}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Payer Phone Number</p> <p class="font-bold">{{expiredRequestData?.accountNumber}}</p>
+                </div>
+                <div class="flex drawer-row">
+                    <p>Payer Email</p> <p class="font-bold">{{expiredRequestData?.namespace}}</p>
+                </div>
+            </div>
+        </section>
+        <section class="popup-footer space-between">
+            <!-- <button cancel class="flat button-small">Cancel</button> -->
+            <!-- <div class="flex gap-2">
+                <button disabled class="button-small">Approve</button>
+                <button cancel class="button-small outlined">Cancel</button>
+            </div> -->
+        </section>
+    </div>
+</div>

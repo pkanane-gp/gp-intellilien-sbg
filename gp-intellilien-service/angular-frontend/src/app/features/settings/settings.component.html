@@ -1,0 +1,413 @@
+<div>
+  <h2 class="heading-2-medium text-grey-dark">Settings</h2>
+  <br><br>
+  
+  <!-- Tab Navigation -->
+  <ul class="tabs">
+    <li class="tab" [class.active]="activeTab === 0" (click)="selectTab(0)">Role Management</li>
+    <li class="tab" [class.active]="activeTab === 1" (click)="selectTab(1)">System Settings</li>
+    <li class="tab" [class.active]="activeTab === 2" (click)="selectTab(2)">User Preferences</li>
+    <li class="tab" [class.active]="activeTab === 3" (click)="selectTab(3)">Security</li>
+  </ul>
+  
+  <div class="tab-content">
+    <!-- Role Management Tab -->
+    <div [class.d-none]="activeTab !== 0">
+      <div class="mt-4">
+        <!-- Header Actions -->
+        <div class="flex-row space-between mb-4" style="align-items: center;">
+          <div>
+            <h3 class="heading-3-medium text-grey-dark">Role Management</h3>
+            <p class="text-grey-normal">Create and manage roles for your organization</p>
+          </div>
+          <button class="button" (click)="openCreateRoleForm()">
+            <span class="u-icon u-icon-16">plus</span>
+            Create Role
+          </button>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="flex-row gap-4 mb-4" style="align-items: center;">
+          <div style="width: 300px;">
+            <input type="text" 
+                   placeholder="Search roles..." 
+                   [(ngModel)]="searchTerm"
+                   (keyup)="onSearchRoles()"
+                   class="bordered-box">
+          </div>
+        </div>
+
+        <!-- Success/Error Messages -->
+        <div *ngIf="success" class="alert alert-success mb-4">
+          <div class="flex gap-3">
+            <span class="u-icon u-icon-24 text-success-normal">check-circle</span>
+            <span>{{ success }}</span>
+          </div>
+        </div>
+
+        <div *ngIf="error" class="alert alert-error mb-4">
+          <div class="flex gap-3">
+            <span class="u-icon u-icon-24 text-error-normal">x-circle</span>
+            <span>{{ error }}</span>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div *ngIf="loading" class="text-center p-4">
+          <div class="spinner"></div>
+          <p class="text-grey-normal mt-2">Loading roles...</p>
+        </div>
+
+        <!-- Roles Table -->
+        <div *ngIf="!loading" class="data-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Role Name</th>
+                <th>Description</th>
+                <th>Type</th>
+                <th>Created</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let role of filteredRoles; trackBy: trackByRole">
+                <td>
+                  <div class="flex gap-2" style="align-items: center;">
+                    <strong>{{ role.name }}</strong>
+                    <span *ngIf="role.is_system_role" class="chip chip-small muted">System</span>
+                  </div>
+                </td>
+                <td>{{ role.description }}</td>
+                <td>
+                  <span class="chip chip-small" 
+                        [class.primary]="role.is_system_role" 
+                        [class.success]="!role.is_system_role">
+                    {{ role.is_system_role ? 'System Role' : 'Custom Role' }}
+                  </span>
+                </td>
+                <td>{{ formatDate(role.created_at) }}</td>
+                <td>
+                  <div class="flex gap-2">
+                    <button class="button-small outlined" 
+                            (click)="openEditRoleForm(role)"
+                            [disabled]="role.is_system_role"
+                            title="Edit Role">
+                      <span class="u-icon u-icon-16">o-edit</span>
+                    </button>
+                    <button class="button-small flat error" 
+                            (click)="deleteRole(role)"
+                            [disabled]="role.is_system_role"
+                            title="Delete Role">
+                      <span class="u-icon u-icon-16">trash</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="!loading && filteredRoles.length === 0" class="text-center p-4 text-grey-normal" style="background-color: #f8f8f8;">
+          <div *ngIf="searchTerm">
+            No roles match your search criteria. Try adjusting your search terms.
+          </div>
+          <div *ngIf="!searchTerm">
+            No roles found. Get started by creating your first role.
+            <br><br>
+            <button class="button" (click)="openCreateRoleForm()">
+              <span class="u-icon u-icon-16">plus</span>
+              Create Role
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- System Settings Tab -->
+    <div [class.d-none]="activeTab !== 1">
+      <div class="mt-4">
+        <h3 class="heading-3-medium text-grey-dark">System Settings</h3>
+        <p class="text-grey-normal">Configure system-wide settings and preferences</p>
+
+        <!-- Success/Error Messages -->
+        <div *ngIf="success" class="alert alert-success mb-4">
+          <div class="flex gap-3">
+            <span class="u-icon u-icon-24 text-success-normal">check-circle</span>
+            <span>{{ success }}</span>
+          </div>
+        </div>
+
+        <div *ngIf="error" class="alert alert-error mb-4">
+          <div class="flex gap-3">
+            <span class="u-icon u-icon-24 text-error-normal">x-circle</span>
+            <span>{{ error }}</span>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div *ngIf="settingsLoading" class="text-center p-4">
+          <div class="spinner"></div>
+          <p class="text-grey-normal mt-2">Loading settings...</p>
+        </div>
+
+        <!-- Settings Content -->
+        <div *ngIf="!settingsLoading" class="flex-row gap-4" style="align-items: flex-start;">
+          <!-- Categories Sidebar -->
+          <div style="width: 250px; min-width: 250px;">
+            <div class="bordered-box p-0">
+              <div class="p-3 border-bottom">
+                <h4 class="heading-4-medium text-grey-dark">Categories</h4>
+              </div>
+              <div class="p-2">
+                <div *ngFor="let category of settingCategories; trackBy: trackByCategory"
+                     class="category-item p-2 cursor-pointer"
+                     [class.active]="selectedCategory?.category_id === category.category_id"
+                     (click)="selectCategory(category)">
+                  <div class="heading-5-medium text-grey-dark">{{ category.name }}</div>
+                  <div class="text-small text-grey-normal">{{ category.description }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings Panel -->
+          <div style="flex: 1;">
+            <div *ngIf="selectedCategory" class="bordered-box">
+              <div class="p-4 border-bottom">
+                <h4 class="heading-4-medium text-grey-dark">{{ selectedCategory.name }}</h4>
+                <p class="text-grey-normal">{{ selectedCategory.description }}</p>
+              </div>
+
+              <div class="p-4">
+                <div *ngIf="selectedCategory.setting_definitions.length === 0" class="text-center p-4 text-grey-normal">
+                  No settings available in this category.
+                </div>
+
+                <div *ngFor="let setting of selectedCategory.setting_definitions; trackBy: trackBySetting"
+                     class="setting-item mb-4 pb-4 border-bottom">
+                  <div class="flex-row space-between mb-2" style="align-items: flex-start;">
+                    <div style="flex: 1;">
+                      <label class="label">{{ setting.name }}</label>
+                      <p class="text-small text-grey-normal">{{ setting.description }}</p>
+                    </div>
+                    <div class="flex gap-2">
+                      <button class="button-small outlined"
+                              (click)="resetToDefault(setting)"
+                              title="Reset to default">
+                        <span class="u-icon u-icon-16">refresh</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Boolean Setting -->
+                  <div *ngIf="setting.data_type === 'boolean'" class="flex gap-2" style="align-items: center;">
+                    <input type="checkbox"
+                           [id]="'setting_' + setting.setting_id"
+                           [(ngModel)]="settingValues[setting.setting_id]"
+                           (change)="updateSetting(setting)">
+                    <label [for]="'setting_' + setting.setting_id" class="label">
+                      {{ settingValues[setting.setting_id] ? 'Enabled' : 'Disabled' }}
+                    </label>
+                  </div>
+
+                  <!-- Number Setting -->
+                  <div *ngIf="setting.data_type === 'number'">
+                    <input type="number"
+                           [(ngModel)]="settingValues[setting.setting_id]"
+                           (blur)="updateSetting(setting)"
+                           class="bordered-box"
+                           style="width: 200px;">
+                  </div>
+
+                  <!-- String/Email/URL Setting -->
+                  <div *ngIf="setting.data_type === 'string' || setting.data_type === 'email' || setting.data_type === 'url'">
+                    <input [type]="setting.data_type === 'email' ? 'email' : 'text'"
+                           [(ngModel)]="settingValues[setting.setting_id]"
+                           (blur)="updateSetting(setting)"
+                           class="bordered-box"
+                           style="width: 100%; max-width: 400px;">
+                  </div>
+
+                  <!-- JSON Setting -->
+                  <div *ngIf="setting.data_type === 'json'">
+                    <textarea [(ngModel)]="settingValues[setting.setting_id]"
+                              (blur)="updateSetting(setting)"
+                              class="bordered-box"
+                              rows="4"
+                              style="width: 100%; font-family: monospace;"
+                              placeholder="Enter valid JSON"></textarea>
+                  </div>
+
+                  <!-- Default Value Info -->
+                  <div class="text-small text-grey-normal mt-1">
+                    Default: {{ setting.default_value }}
+                    <span *ngIf="setting.is_organization_overridable" class="chip chip-small muted ml-2">
+                      Organization Overridable
+                    </span>
+                    <span *ngIf="setting.is_sensitive" class="chip chip-small warning ml-2">
+                      Sensitive
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Preferences Tab -->
+    <div [class.d-none]="activeTab !== 2">
+      <div class="mt-4">
+        <h3 class="heading-3-medium text-grey-dark">User Preferences</h3>
+        <p class="text-grey-normal">Customize your personal settings and preferences</p>
+        <br>
+        <div class="alert alert-info">
+          <div class="flex gap-3">
+            <span class="u-icon u-icon-24 text-info-normal">o-info</span>
+            <span>User preferences will be available in a future update.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Security Tab -->
+    <div [class.d-none]="activeTab !== 3">
+        <app-security-settings></app-security-settings>
+    </div>
+  </div>
+</div>
+
+<!-- Create Role Modal -->
+<div *ngIf="showCreateRoleForm" class="modal-overlay" (click)="closeCreateRoleForm()">
+  <div class="popup" style="width: 500px;" (click)="$event.stopPropagation()">
+    <section class="popup-header override">
+      <span>Create New Role</span>
+      <span class="u-icon u-icon-24" (click)="closeCreateRoleForm()" style="cursor: pointer;">multiply</span>
+    </section>
+    
+    <form [formGroup]="createRoleForm" (ngSubmit)="onCreateRole()">
+      <section class="popup-content">
+        <div class="grid gap-4">
+          <div>
+            <label class="label">Role Name *</label>
+            <input type="text" 
+                   formControlName="name"
+                   class="bordered-box"
+                   [class.input-error]="createRoleForm.get('name')?.invalid && createRoleForm.get('name')?.touched"
+                   placeholder="e.g., Admin, Manager, Analyst">
+            <div *ngIf="createRoleForm.get('name')?.invalid && createRoleForm.get('name')?.touched" 
+                 class="validation-error">
+              Role name is required (minimum 2 characters)
+            </div>
+          </div>
+          
+          <div>
+            <label class="label">Description *</label>
+            <textarea formControlName="description"
+                      class="bordered-box"
+                      [class.input-error]="createRoleForm.get('description')?.invalid && createRoleForm.get('description')?.touched"
+                      placeholder="Describe the role's responsibilities and permissions"
+                      rows="3"></textarea>
+            <div *ngIf="createRoleForm.get('description')?.invalid && createRoleForm.get('description')?.touched" 
+                 class="validation-error">
+              Description is required
+            </div>
+          </div>
+          
+          <div class="flex gap-2" style="align-items: center;">
+            <input type="checkbox" 
+                   id="isSystemRole"
+                   formControlName="isSystemRole">
+            <label for="isSystemRole" class="label">System Role (cannot be modified after creation)</label>
+          </div>
+        </div>
+      </section>
+      
+      <section class="popup-footer space-between no-border">
+        <div></div>
+        <div class="flex gap-2">
+          <button type="submit" 
+                  class="button-small" 
+                  [disabled]="createRoleForm.invalid || loading">
+            <span class="u-icon u-icon-16">check</span>
+            Create Role
+          </button>
+          <button type="button" 
+                  class="button-small outlined" 
+                  (click)="closeCreateRoleForm()">
+            Cancel
+          </button>
+        </div>
+      </section>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Role Modal -->
+<div *ngIf="showEditRoleForm && selectedRole" class="modal-overlay" (click)="closeEditRoleForm()">
+  <div class="popup" style="width: 500px;" (click)="$event.stopPropagation()">
+    <section class="popup-header override">
+      <span>Edit Role: {{ selectedRole.name }}</span>
+      <span class="u-icon u-icon-24" (click)="closeEditRoleForm()" style="cursor: pointer;">multiply</span>
+    </section>
+    
+    <form [formGroup]="editRoleForm" (ngSubmit)="onUpdateRole()">
+      <section class="popup-content">
+        <div class="grid gap-4">
+          <div>
+            <label class="label">Role Name *</label>
+            <input type="text" 
+                   formControlName="name"
+                   class="bordered-box"
+                   [class.input-error]="editRoleForm.get('name')?.invalid && editRoleForm.get('name')?.touched"
+                   placeholder="e.g., Admin, Manager, Analyst">
+            <div *ngIf="editRoleForm.get('name')?.invalid && editRoleForm.get('name')?.touched" 
+                 class="validation-error">
+              Role name is required (minimum 2 characters)
+            </div>
+          </div>
+          
+          <div>
+            <label class="label">Description *</label>
+            <textarea formControlName="description"
+                      class="bordered-box"
+                      [class.input-error]="editRoleForm.get('description')?.invalid && editRoleForm.get('description')?.touched"
+                      placeholder="Describe the role's responsibilities and permissions"
+                      rows="3"></textarea>
+            <div *ngIf="editRoleForm.get('description')?.invalid && editRoleForm.get('description')?.touched" 
+                 class="validation-error">
+              Description is required
+            </div>
+          </div>
+          
+          <div class="flex gap-2" style="align-items: center;">
+            <input type="checkbox" 
+                   id="editIsSystemRole"
+                   formControlName="isSystemRole"
+                   [disabled]="selectedRole.is_system_role">
+            <label for="editIsSystemRole" class="label">System Role</label>
+          </div>
+        </div>
+      </section>
+      
+      <section class="popup-footer space-between no-border">
+        <div></div>
+        <div class="flex gap-2">
+          <button type="submit" 
+                  class="button-small" 
+                  [disabled]="editRoleForm.invalid || loading">
+            <span class="u-icon u-icon-16">check</span>
+            Update Role
+          </button>
+          <button type="button" 
+                  class="button-small outlined" 
+                  (click)="closeEditRoleForm()">
+            Cancel
+          </button>
+        </div>
+      </section>
+    </form>
+  </div>
+</div>

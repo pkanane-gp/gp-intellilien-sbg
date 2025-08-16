@@ -1,0 +1,49 @@
+<aside>
+    <div class="sidebar">
+        <section class="flex flex-center">
+            <!-- TODO: Adjust path to logo if needed for gp_brokerage_backoffice -->
+            <img src="assets/images/default-logo.png" alt="Brokerage Backoffice" class="text-center">
+        </section>
+        <section data-navigation>
+            <br>
+            <header class="text-muted">NAVIGATION</header>
+            <ul>
+                <li tabindex="0">
+                    <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="flex">Dashboard</a>
+                </li>
+                <li tabindex="0">
+                    <a routerLink="/organizations" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="flex">Organizations</a>
+                </li>
+            </ul>
+            <!-- <br><br>
+            <header class="text-muted">MANAGEMENT</header>
+            <ul>
+                <li tabindex="0">
+                    <a routerLink="/merchants-management" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="flex">Merchants Management</a>
+                </li>
+            </ul> -->
+            <br><br>
+            <header class="text-muted">SUPPORT</header>
+            <ul>
+                <li tabindex="0">
+                    <a routerLink="/settings" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="flex">Settings</a>
+                </li>
+                <li tabindex="0">
+                    <a routerLink="/audit-trails" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="flex">Audit Trails</a>
+                </li>
+                <li tabindex="0">
+                    <a routerLink="/email-notifications" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="flex">Email Notifications</a>
+                </li>
+                <li tabindex="0">
+                    <a href="#" class="flex">Manuals</a>
+                </li>
+                <li tabindex="0">
+                    <a href="#" class="flex">FAQ</a>
+                </li>
+            </ul>
+        </section>
+        <section class="p-3">
+            <span class="text-small">(Version {{appVersion}}) - {{appEnvironment}}</span>
+        </section>
+    </div>
+</aside>
