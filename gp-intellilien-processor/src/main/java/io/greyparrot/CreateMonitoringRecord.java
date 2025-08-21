@@ -39,6 +39,9 @@ public class CreateMonitoringRecord {
     @ConfigProperty(name = "email.loan-monitoring.dashboard-url", defaultValue = "http://localhost:4200/loans-monitoring")
     String dashboardUrl;
 
+    @ConfigProperty(name = "email.loan-monitoring.frontend-url", defaultValue = "http://localhost:4200")
+    String frontendUrl;
+
     // The method name "executeWorkItem" matches the 'serviceoperation' in the BPMN.
     // The @Named("LoanPayload") annotation on the parameter matches the Data Input name.
     @Transactional
@@ -116,6 +119,7 @@ public class CreateMonitoringRecord {
         variables.put("createdAt", record.createdAt.format(formatter));
         variables.put("currentDate", ZonedDateTime.now().format(formatter));
         variables.put("dashboardUrl", dashboardUrl);
+        variables.put("configureAccountsUrl", frontendUrl + "/loans-monitoring/" + record.id);
         
         return variables;
     }

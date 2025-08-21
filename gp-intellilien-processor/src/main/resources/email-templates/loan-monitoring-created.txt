@@ -16,10 +16,13 @@ RECORD DETAILS:
 
 NEXT STEPS:
 • Review the loan details for compliance requirements
+• CONFIGURE BANK ACCOUNTS FOR MONITORING - Use the link below to add account numbers
 • Verify the monitoring parameters are correctly set
 • Initiate any required follow-up processes
 
-Dashboard: {{dashboardUrl}}
+QUICK LINKS:
+• Configure Account Monitoring: {{configureAccountsUrl}}
+• Dashboard: {{dashboardUrl}}
 
 ---
 This is an automated notification from the GP Intellilien Processing System

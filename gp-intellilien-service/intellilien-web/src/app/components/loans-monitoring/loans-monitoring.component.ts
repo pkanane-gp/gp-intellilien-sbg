@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { LoanMonitoringService } from '../../services/api/loan-monitoring.service';
 import { LoanMonitoringRecord } from '../../models/loan-monitoring.model';
 
@@ -23,7 +24,7 @@ export class LoansMonitoringComponent implements OnInit {
   newNotes = '';
   isFiltered = false;
 
-  constructor(private loanService: LoanMonitoringService) {}
+  constructor(private loanService: LoanMonitoringService, private router: Router) {}
 
   ngOnInit(): void {
     this.loadLoans();
@@ -100,6 +101,7 @@ export class LoansMonitoringComponent implements OnInit {
       case 'processing': return 'bg-yellow-100 text-yellow-800';
       case 'approved': return 'bg-green-100 text-green-800';
       case 'rejected': return 'bg-red-100 text-red-800';
+      case 'monitoring': return 'bg-green-100 text-green-800';
       default: return 'bg-gray-100 text-gray-800';
     }
   }
@@ -110,8 +112,7 @@ export class LoansMonitoringComponent implements OnInit {
 
   // Event handlers for dropdown actions
   viewLoanDetails(loan: LoanMonitoringRecord): void {
-    this.selectedLoan = loan;
-    this.triggerPopup('#view-loan-popup');
+    this.router.navigate(['/loans-monitoring', loan.id]);
   }
   
   openUpdateModal(loan: LoanMonitoringRecord): void {

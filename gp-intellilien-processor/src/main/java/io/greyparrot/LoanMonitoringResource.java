@@ -1,7 +1,9 @@
 package io.greyparrot;
 
 import io.greyparrot.model.MonitoringRecord;
+import io.greyparrot.model.AccountMonitoring;
 
+import javax.transaction.Transactional;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -18,6 +20,17 @@ public class LoanMonitoringResource {
     @GET
     public Response getLoans() {
         List<MonitoringRecord> loans = MonitoringRecord.listAll();
+        
+        // Update status to MONITORING for loans with active accounts
+        for (MonitoringRecord loan : loans) {
+            if (AccountMonitoring.hasActiveAccounts(loan.id) && 
+                !"MONITORING".equals(loan.workflowStatus) && 
+                !"APPROVED".equals(loan.workflowStatus) && 
+                !"REJECTED".equals(loan.workflowStatus)) {
+                loan.workflowStatus = "MONITORING";
+            }
+        }
+        
         return Response.ok(loans).build();
     }
 
@@ -30,11 +43,21 @@ public class LoanMonitoringResource {
                     .entity(Map.of("error", "Loan monitoring record not found"))
                     .build();
         }
+        
+        // Update status to MONITORING if accounts are configured
+        if (AccountMonitoring.hasActiveAccounts(loan.id) && 
+            !"MONITORING".equals(loan.workflowStatus) && 
+            !"APPROVED".equals(loan.workflowStatus) && 
+            !"REJECTED".equals(loan.workflowStatus)) {
+            loan.workflowStatus = "MONITORING";
+        }
+        
         return Response.ok(loan).build();
     }
 
     @PUT
     @Path("/{id}/status")
+    @Transactional
     public Response updateLoanStatus(@PathParam("id") Long id, Map<String, Object> payload) {
         MonitoringRecord loan = MonitoringRecord.findById(id);
         if (loan == null) {

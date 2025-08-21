@@ -8,6 +8,7 @@ export const routes: Routes = [
   { path: '', redirectTo: '/dashboard', pathMatch: 'full' },
   { path: 'dashboard', component: DashboardComponent },
   { path: 'loans-monitoring', component: LoansMonitoringComponent },
+  { path: 'loans-monitoring/:id', loadComponent: () => import('./components/loan-detail/loan-detail.component').then(m => m.LoanDetailComponent) },
   { path: 'email-notifications', component: EmailNotificationsComponent },
   { path: 'audit-trails', component: AuditTrailsComponent },
   { path: '**', redirectTo: '/dashboard' }

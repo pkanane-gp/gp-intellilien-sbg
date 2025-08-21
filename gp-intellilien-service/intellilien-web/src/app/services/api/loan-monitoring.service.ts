@@ -17,6 +17,10 @@ export class LoanMonitoringService {
     return this.http.get<LoanMonitoringRecord[]>(`${environment.apiUrl}/loan-monitoring`);
   }
 
+  getLoanById(id: number): Observable<LoanMonitoringRecord> {
+    return this.http.get<LoanMonitoringRecord>(`${environment.apiUrl}/loan-monitoring/${id}`);
+  }
+
   getDashboardMetrics(): Observable<DashboardMetrics> {
     return this.getLoans().pipe(
       map(loans => ({

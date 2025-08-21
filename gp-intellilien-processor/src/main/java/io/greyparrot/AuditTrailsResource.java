@@ -1,5 +1,6 @@
 package io.greyparrot;
 
+import io.greyparrot.model.AuditTrail;
 import io.greyparrot.model.EmailOutbox;
 import io.greyparrot.model.MonitoringRecord;
 
@@ -26,9 +27,27 @@ public class AuditTrailsResource {
             @QueryParam("date_from") String dateFrom,
             @QueryParam("date_to") String dateTo) {
 
-        // For now, we'll create audit events from monitoring records and email notifications
-        // This can be enhanced to include Kogito Data Index events later
+        // Combine audit events from audit_trail table and legacy data sources
         List<Map<String, Object>> auditEvents = new ArrayList<>();
+        
+        // Get audit trail records (new dedicated audit events)
+        List<AuditTrail> auditTrails = AuditTrail.listAll();
+        for (AuditTrail audit : auditTrails) {
+            Map<String, Object> event = new HashMap<>();
+            event.put("id", "AUDIT_" + audit.id);
+            event.put("eventType", audit.eventType);
+            event.put("description", audit.description);
+            event.put("entityType", audit.entityType);
+            event.put("entityId", audit.entityId);
+            event.put("status", audit.status);
+            event.put("timestamp", audit.timestamp.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
+            event.put("userId", audit.userId);
+            event.put("userEmail", audit.userEmail);
+            event.put("ipAddress", audit.ipAddress);
+            event.put("details", audit.details != null ? audit.details : "{}");
+            
+            auditEvents.add(event);
+        }
         
         // Get monitoring records
         List<MonitoringRecord> monitoringRecords = MonitoringRecord.listAll();
