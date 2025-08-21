@@ -139,19 +139,19 @@ export class AuditTrailsComponent implements OnInit {
   getEventTypeBadgeClass(eventType: string): string {
     switch (eventType.toLowerCase()) {
       case 'process_started':
-        return 'badge-info';
+        return 'bg-blue-100 text-blue-800';
       case 'process_completed':
-        return 'badge-success';
+        return 'bg-green-100 text-green-800';
       case 'monitoring_record_created':
-        return 'badge-primary';
+        return 'bg-purple-100 text-purple-800';
       case 'email_notification_sent':
-        return 'badge-success';
+        return 'bg-green-100 text-green-800';
       case 'email_notification_failed':
-        return 'badge-error';
+        return 'bg-red-100 text-red-800';
       case 'webhook_received':
-        return 'badge-warning';
+        return 'bg-yellow-100 text-yellow-800';
       default:
-        return 'badge-neutral';
+        return 'bg-gray-100 text-gray-800';
     }
   }
 
@@ -159,17 +159,17 @@ export class AuditTrailsComponent implements OnInit {
     switch (status.toUpperCase()) {
       case 'SUCCESS':
       case 'COMPLETED':
-        return 'badge-success';
+        return 'bg-green-100 text-green-800';
       case 'FAILED':
       case 'ERROR':
-        return 'badge-error';
+        return 'bg-red-100 text-red-800';
       case 'PENDING':
       case 'IN_PROGRESS':
-        return 'badge-warning';
+        return 'bg-yellow-100 text-yellow-800';
       case 'CANCELLED':
-        return 'badge-neutral';
+        return 'bg-gray-100 text-gray-800';
       default:
-        return 'badge-default';
+        return 'bg-gray-100 text-gray-800';
     }
   }
 

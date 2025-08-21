@@ -1,192 +1,313 @@
-<div>
-  <h2 class="heading-2-medium text-grey-dark">Trade Finance Loans</h2>
-  <br><br>
-  
-  <div>
-    <div class="date-input bg-transparent">
-      <select 
-        [(ngModel)]="statusFilter" 
-        (change)="onStatusFilterChange()"
-        class="bg-transparent"
-        style="height: 48px; min-width: 200px;"
-      >
-        <option value="ALL">All Statuses</option>
-        <option *ngFor="let status of getUniqueStatuses()" [value]="status">{{ status }}</option>
-      </select>
-      <button class="button-small height-48 width-90" (click)="applyFilters()">
-        <span>Apply</span>
-      </button>
-      <button class="outlined button-small height-48 width-90" *ngIf="isFiltered" (click)="clearFilters()">
-        <span>Clear</span>
+<div class="max-w-7xl mx-auto">
+  <!-- Header -->
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900">Trade Finance Loans</h1>
+      <p class="text-gray-600 mt-1">Monitor and manage BCB trade loan monitoring records</p>
+    </div>
+    <button 
+      (click)="loadLoans()"
+      [disabled]="loading"
+      class="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white px-4 py-2 rounded-md font-medium transition-colors flex items-center space-x-2">
+      <svg *ngIf="!loading" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+      </svg>
+      <span *ngIf="loading">Loading...</span>
+      <span *ngIf="!loading">Refresh</span>
+    </button>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="bg-white rounded-lg shadow mb-6">
+    <div class="px-6 py-4 border-b border-gray-200">
+      <h3 class="text-lg font-medium text-gray-900">Filters</h3>
+    </div>
+    <div class="p-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div>
+          <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Search</label>
+          <input 
+            id="search"
+            type="text" 
+            class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" 
+            placeholder="Search loan ID, account ID..."
+            [(ngModel)]="searchTerm"
+            (input)="onSearchChange()">
+        </div>
+        
+        <div>
+          <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+          <select 
+            id="status" 
+            class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" 
+            [(ngModel)]="statusFilter" 
+            (change)="onStatusFilterChange()">
+            <option value="ALL">All Statuses</option>
+            <option *ngFor="let status of getUniqueStatuses()" [value]="status">{{status}}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex space-x-3">
+        <button 
+          (click)="applyFilters()" 
+          [disabled]="loading"
+          class="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white px-4 py-2 rounded-md font-medium transition-colors">
+          Apply Filters
+        </button>
+        <button 
+          *ngIf="isFiltered"
+          (click)="clearFilters()" 
+          [disabled]="loading"
+          class="bg-gray-600 hover:bg-gray-700 disabled:bg-gray-300 text-white px-4 py-2 rounded-md font-medium transition-colors">
+          Clear Filters
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="error" class="bg-red-50 border border-red-200 rounded-md p-4 mb-6">
+    <div class="flex items-center">
+      <svg class="w-5 h-5 text-red-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+      </svg>
+      <span class="text-red-800">{{error}}</span>
+      <button 
+        (click)="loadLoans()" 
+        class="ml-4 bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm font-medium transition-colors">
+        Retry
       </button>
     </div>
-    <div class="align-right">
-      <input 
-        type="text" 
-        [(ngModel)]="searchTerm" 
-        (input)="onSearchChange()"
-        placeholder="search"
-        id="loans-search"
-        class="search-input"
-      >
-    </div>
-    <br>
-    <br>
-
-  <div *ngIf="loading" class="text-center p-4">
-    <p>Loading loan records...</p>
   </div>
 
-  <div *ngIf="error" class="text-center p-4">
-    <p class="text-error-normal">{{ error }}</p>
-    <button (click)="loadLoans()" class="button-large">Retry</button>
+  <!-- Results Summary -->
+  <div class="flex justify-between items-center mb-4" *ngIf="!loading && !error">
+    <span class="text-gray-600 text-sm">
+      Showing {{filteredLoans.length}} loan records
+    </span>
   </div>
 
-  <div *ngIf="!loading && filteredLoans.length === 0 && !error" class="text-center p-4">
-    <p class="text-grey-normal">No loan records found matching your criteria.</p>
+  <!-- Loading State -->
+  <div *ngIf="loading" class="text-center py-12">
+    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+    <p class="text-gray-600 mt-4">Loading loan records...</p>
   </div>
 
-  <div *ngIf="!loading && filteredLoans.length > 0" class="mt-3">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Loan ID</th>
-          <th>Account ID</th>
-          <th>Amount</th>
-          <th>Interest Rate</th>
-          <th>Frequency</th>
-          <th>Start Date</th>
-          <th>End Date</th>
-          <th>Status</th>
-          <th>Last Update</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let loan of filteredLoans">
-          <td class="text-small">{{ loan.sourceLoanId | slice:0:8 }}...</td>
-          <td class="text-small">{{ loan.sourceAccountId | slice:0:8 }}...</td>
-          <td class="text-primary-dark">{{ formatCurrency(loan.loanAmount) }}</td>
-          <td>{{ loan.interestRate }}%</td>
-          <td class="text-grey-normal">{{ loan.repaymentFrequency }}</td>
-          <td class="text-small">{{ formatDate(loan.loanStartDate) }}</td>
-          <td class="text-small">{{ formatDate(loan.loanEndDate) }}</td>
-          <td>
-            <span class="chip" [ngClass]="getStatusClass(loan.workflowStatus)">{{ loan.workflowStatus }}</span>
-          </td>
-          <td class="text-small">{{ formatDate(loan.workflowLastUpdate) }}</td>
-          <td>
-            <div class="action">
-              <a href="javascript:void(0);" class="dropdown-parent pointer p-link">
-                <span class="u-icon">o-dots-v</span>
-              </a>
-              <div class="dropdown-child">
-                <ul>
-                  <li class="pointer" (click)="viewLoanDetails(loan)"><a>View</a></li>
-                  <li class="pointer" (click)="openUpdateModal(loan)"><a>Update Status</a></li>
-                </ul>
+  <!-- Loans Table -->
+  <div *ngIf="!loading && !error" class="bg-white rounded-lg shadow overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Loan ID</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Account ID</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Frequency</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Start Date</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">End Date</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Update</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <tr *ngFor="let loan of filteredLoans; trackBy: trackByLoan" class="hover:bg-gray-50">
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-900">{{loan.id}}</td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm font-mono text-gray-900" [title]="loan.sourceLoanId">
+                {{ loan.sourceLoanId | slice:0:8 }}...
               </div>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+              <div class="text-xs text-gray-500">Full UUID</div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm font-mono text-gray-900" [title]="loan.sourceAccountId">
+                {{ loan.sourceAccountId | slice:0:8 }}...
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm font-semibold text-gray-900">{{ formatCurrency(loan.loanAmount) }}</div>
+              <div class="text-xs text-gray-500">{{ loan.interestRate }}% APR</div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ loan.repaymentFrequency }}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ formatDate(loan.loanStartDate) }}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ formatDate(loan.loanEndDate) }}</td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full" [ngClass]="getStatusBadgeClass(loan.workflowStatus)">
+                {{ loan.workflowStatus }}
+              </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ formatDate(loan.workflowLastUpdate) }}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+              <div class="flex space-x-2">
+                <button 
+                  (click)="viewLoanDetails(loan)"
+                  class="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-50 transition-colors"
+                  title="View details">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </svg>
+                </button>
+                <button 
+                  (click)="openUpdateModal(loan)"
+                  class="text-gray-600 hover:text-gray-900 p-1 rounded hover:bg-gray-50 transition-colors"
+                  title="Update status">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="filteredLoans.length === 0">
+            <td colspan="10" class="px-6 py-8 text-center text-gray-500">
+              No loan records found
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 
 <!-- Modal for viewing loan details -->
-<div data-popup id="view-loan-popup" auto-close>
-  <div class="popup">
-    <section class="popup-header">
-      <span>View Loan Details</span>
-      <span class="u-icon u-icon-24" cancel>multiply</span>
-    </section>
-    <section class="popup-content">
-      <div *ngIf="selectedLoan" class="flex-column" style="gap: 20px;">
-        <div class="flex drawer-row">
-          <p>Loan ID</p> <p class="font-bold">{{ selectedLoan.sourceLoanId }}</p>
+<div data-popup id="view-loan-popup" auto-close class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" style="display: none;">
+  <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+      <h2 class="text-lg font-semibold text-gray-900">View Loan Details</h2>
+      <button cancel class="text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 rounded-md p-1">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="px-6 py-4">
+      <div *ngIf="selectedLoan" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Loan ID</label>
+            <p class="font-mono text-sm text-gray-900 bg-gray-50 p-2 rounded border">{{ selectedLoan.sourceLoanId }}</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Account ID</label>
+            <p class="font-mono text-sm text-gray-900 bg-gray-50 p-2 rounded border">{{ selectedLoan.sourceAccountId }}</p>
+          </div>
         </div>
-        <div class="flex drawer-row">
-          <p>Account ID</p> <p class="font-bold">{{ selectedLoan.sourceAccountId }}</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Amount</label>
+            <p class="text-lg font-semibold text-gray-900">{{ formatCurrency(selectedLoan.loanAmount) }}</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Interest Rate</label>
+            <p class="text-gray-900">{{ selectedLoan.interestRate }}% APR</p>
+          </div>
         </div>
-        <div class="flex drawer-row">
-          <p>Amount</p> <p class="font-bold">{{ formatCurrency(selectedLoan.loanAmount) }}</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Repayment Frequency</label>
+            <p class="text-gray-900">{{ selectedLoan.repaymentFrequency }}</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+            <span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full" [ngClass]="getStatusBadgeClass(selectedLoan.workflowStatus)">
+              {{ selectedLoan.workflowStatus }}
+            </span>
+          </div>
         </div>
-        <div class="flex drawer-row">
-          <p>Interest Rate</p> <p class="font-bold">{{ selectedLoan.interestRate }}%</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+            <p class="text-gray-900">{{ formatDate(selectedLoan.loanStartDate) }}</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+            <p class="text-gray-900">{{ formatDate(selectedLoan.loanEndDate) }}</p>
+          </div>
         </div>
-        <div class="flex drawer-row">
-          <p>Repayment Frequency</p> <p class="font-bold">{{ selectedLoan.repaymentFrequency }}</p>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Last Update</label>
+          <p class="text-gray-900">{{ formatDate(selectedLoan.workflowLastUpdate) }}</p>
         </div>
-        <div class="flex drawer-row">
-          <p>Start Date</p> <p class="font-bold">{{ formatDate(selectedLoan.loanStartDate) }}</p>
-        </div>
-        <div class="flex drawer-row">
-          <p>End Date</p> <p class="font-bold">{{ formatDate(selectedLoan.loanEndDate) }}</p>
-        </div>
-        <div class="flex drawer-row">
-          <p>Status</p> <p class="font-bold"><span class="chip" [ngClass]="getStatusClass(selectedLoan.workflowStatus)">{{ selectedLoan.workflowStatus }}</span></p>
-        </div>
-        <div class="flex drawer-row">
-          <p>Last Update</p> <p class="font-bold">{{ formatDate(selectedLoan.workflowLastUpdate) }}</p>
+        <div *ngIf="selectedLoan.processingNotes">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Processing Notes</label>
+          <p class="text-sm text-gray-700 bg-gray-50 p-3 rounded border">{{ selectedLoan.processingNotes }}</p>
         </div>
       </div>
-    </section>
-    <section class="popup-footer">
-      <div class="flex gap-2">
-        <button cancel class="button-small">Close</button>
-      </div>
-    </section>
+    </div>
+    <div class="flex justify-end px-6 py-4 border-t border-gray-200">
+      <button cancel class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md font-medium transition-colors">
+        Close
+      </button>
+    </div>
   </div>
 </div>
 
 <!-- Modal for updating loan status -->
-<div data-popup id="update-status-popup" auto-close>
-  <div class="popup">
-    <section class="popup-header">
-      <span>Update Loan Status</span>
-      <span class="u-icon u-icon-24" cancel>multiply</span>
-    </section>
-    <section class="popup-content">
-      <div *ngIf="selectedLoan" class="flex-column" style="gap: 20px;">
-        <div class="flex drawer-row">
-          <p>Loan ID</p> <p class="font-bold">{{ selectedLoan.sourceLoanId }}</p>
+<div data-popup id="update-status-popup" auto-close class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" style="display: none;">
+  <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+      <h2 class="text-lg font-semibold text-gray-900">Update Loan Status</h2>
+      <button cancel class="text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 rounded-md p-1">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="px-6 py-4">
+      <div *ngIf="selectedLoan" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Loan ID</label>
+            <p class="font-mono text-sm text-gray-900 bg-gray-50 p-2 rounded border">{{ selectedLoan.sourceLoanId }}</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Account ID</label>
+            <p class="font-mono text-sm text-gray-900 bg-gray-50 p-2 rounded border">{{ selectedLoan.sourceAccountId }}</p>
+          </div>
         </div>
-        <div class="flex drawer-row">
-          <p>Account ID</p> <p class="font-bold">{{ selectedLoan.sourceAccountId }}</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Amount</label>
+            <p class="text-lg font-semibold text-gray-900">{{ formatCurrency(selectedLoan.loanAmount) }}</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Current Status</label>
+            <span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full" [ngClass]="getStatusBadgeClass(selectedLoan.workflowStatus)">
+              {{ selectedLoan.workflowStatus }}
+            </span>
+          </div>
         </div>
-        <div class="flex drawer-row">
-          <p>Amount</p> <p class="font-bold">{{ formatCurrency(selectedLoan.loanAmount) }}</p>
-        </div>
-        <div class="flex drawer-row">
-          <p>Current Status</p> <p class="font-bold"><span class="chip" [ngClass]="getStatusClass(selectedLoan.workflowStatus)">{{ selectedLoan.workflowStatus }}</span></p>
-        </div>
-        <br>
-        <div>
-          <label for="newStatus"><span style="font-weight: bold">New Status</span></label>
-          <select id="newStatus" [(ngModel)]="newStatus">
-            <option value="RECEIVED">RECEIVED</option>
-            <option value="PROCESSING">PROCESSING</option>
-            <option value="APPROVED">APPROVED</option>
-            <option value="REJECTED">REJECTED</option>
-          </select>
-        </div>
-        <div>
-          <label for="newNotes"><span style="font-weight: bold">Processing Notes</span></label>
-          <textarea 
-            id="newNotes" 
-            [(ngModel)]="newNotes"
-            placeholder="Add notes about this status update..."
-          ></textarea>
+        
+        <div class="border-t border-gray-200 pt-6">
+          <div class="space-y-4">
+            <div>
+              <label for="newStatus" class="block text-sm font-medium text-gray-700 mb-2">New Status</label>
+              <select id="newStatus" class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" [(ngModel)]="newStatus">
+                <option value="RECEIVED">RECEIVED</option>
+                <option value="PROCESSING">PROCESSING</option>
+                <option value="APPROVED">APPROVED</option>
+                <option value="REJECTED">REJECTED</option>
+              </select>
+            </div>
+            <div>
+              <label for="newNotes" class="block text-sm font-medium text-gray-700 mb-2">Processing Notes</label>
+              <textarea 
+                id="newNotes" 
+                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                rows="3"
+                [(ngModel)]="newNotes"
+                placeholder="Add notes about this status update..."></textarea>
+            </div>
+          </div>
         </div>
       </div>
-    </section>
-    <section class="popup-footer space-between">
-      <div></div>
-      <div class="flex gap-2">
-        <button class="button-small" (click)="updateStatus()">Update Status</button>
-        <button cancel class="button-small outlined">Cancel</button>
-      </div>
-    </section>
+    </div>
+    <div class="flex justify-end px-6 py-4 border-t border-gray-200 space-x-3">
+      <button cancel class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md font-medium transition-colors">Cancel</button>
+      <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md font-medium transition-colors" (click)="updateStatus()">Update Status</button>
+    </div>
   </div>
 </div>

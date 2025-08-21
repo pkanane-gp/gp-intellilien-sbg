@@ -14,42 +14,7 @@
   <div data-toast id="data-toast"></div>
   <app-root></app-root>
   
-  <!-- Debug UIHub Loading -->
-  <script>
-    console.log('Loading UIHub scripts...');
-    
-    // Check if CSS loaded
-    const coreCSS = document.querySelector('link[href*="uihub-core"]');
-    const iconsCSS = document.querySelector('link[href*="uihub-icons"]');
-    console.log('UIHub Core CSS loaded:', !!coreCSS, coreCSS ? coreCSS.href : 'NOT FOUND');
-    console.log('UIHub Icons CSS loaded:', !!iconsCSS, iconsCSS ? iconsCSS.href : 'NOT FOUND');
-  </script>
-  
-  <script src="assets/uihub-core/js/uihub-core.min.js" onload="console.log('UIHub Core JS loaded successfully')" onerror="console.error('Failed to load UIHub Core JS')"></script>
-  <script src="assets/uihub-icons/uihub-icons.umd.js" onload="console.log('UIHub Icons JS loaded successfully')" onerror="console.error('Failed to load UIHub Icons JS')"></script>
-  
-  <script>
-    setTimeout(() => {
-      console.log('Debugging UIHub after load...');
-      console.log('window.UIHub:', window.UIHub);
-      console.log('window.UIHubIcons:', window.UIHubIcons);
-      console.log('Available window properties with "ui":', Object.keys(window).filter(k => k.toLowerCase().includes('ui')));
-      
-      // Test if icon elements exist
-      const iconElements = document.querySelectorAll('.u-icon');
-      console.log('Found .u-icon elements:', iconElements.length);
-      iconElements.forEach((el, i) => {
-        console.log(`Icon ${i}:`, el.textContent, el.className, 'computed style:', getComputedStyle(el).fontFamily);
-      });
-      
-      // Add a test icon
-      const testIcon = document.createElement('span');
-      testIcon.className = 'u-icon';
-      testIcon.textContent = 'dots-v';
-      testIcon.style.cssText = 'position:fixed;top:10px;right:10px;z-index:9999;background:yellow;padding:10px;border:2px solid red;';
-      document.body.appendChild(testIcon);
-      console.log('Added test icon element');
-    }, 2000);
-  </script>
+  <script src="assets/uihub-core/js/uihub-core.min.js"></script>
+  <script src="assets/uihub-icons/uihub-icons.umd.js"></script>
 </body>
 </html>

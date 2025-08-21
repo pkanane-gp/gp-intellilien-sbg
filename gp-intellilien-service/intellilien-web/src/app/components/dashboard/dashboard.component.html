@@ -1,94 +1,155 @@
-<div>
-  <h2 class="heading-2-medium text-grey-dark">Trade Finance Dashboard</h2>
-  <br><br>
-
-  <div *ngIf="loading" class="text-center p-4">
-    <p>Loading dashboard metrics...</p>
+<div class="max-w-7xl mx-auto">
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">Trade Finance Dashboard</h1>
+    <p class="text-gray-600 mt-2">Overview of your loan portfolio and system activity</p>
   </div>
 
-  <div *ngIf="error" class="text-center p-4">
-    <p class="text-error-normal">{{ error }}</p>
-    <button (click)="loadMetrics()" class="button-large">Retry</button>
+  <!-- Loading State -->
+  <div *ngIf="loading" class="text-center py-12">
+    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+    <p class="text-gray-600 mt-4">Loading dashboard metrics...</p>
   </div>
 
+  <!-- Error State -->
+  <div *ngIf="error" class="bg-red-50 border border-red-200 rounded-md p-4 mb-6">
+    <div class="flex items-center justify-center text-center">
+      <svg class="w-5 h-5 text-red-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+      </svg>
+      <span class="text-red-800">{{ error }}</span>
+      <button 
+        (click)="loadMetrics()" 
+        class="ml-4 bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm font-medium transition-colors">
+        Retry
+      </button>
+    </div>
+  </div>
+
+  <!-- Dashboard Content -->
   <div *ngIf="metrics && !loading">
-    <div class="bordered rounded p-3 flex-row carousel" style="background-color: #f8f8f8;">
-      <div class="carousel-slider flex-row">
-        <div class="p-3 carousel-card">
-          <h5 class="heading-5-medium">Total Loans</h5>
-          <br><br>
-          <div class="flex-row gap-4" style="align-items: center;">
-            <h1 class="heading-1-bold">{{ metrics.totalLoans }}</h1>
-          </div>
-          <br>
-          <span class="text-grey-normal">Active loan records</span>
-        </div>
-
-        <div class="vr m-3"></div>
-
-        <div class="p-3 carousel-card">
-          <h5 class="heading-5-medium">Total Amount</h5>
-          <br><br>
-          <div class="flex-row gap-4" style="align-items: center;">
-            <h1 class="heading-1-bold">{{ formatCurrency(metrics.totalAmount) }}</h1>
-          </div>
-          <br>
-          <span class="text-grey-normal">Total portfolio value</span>
-        </div>
-
-        <div class="vr m-3"></div>
-
-        <div class="p-3 carousel-card">
-          <h5 class="heading-5-medium">Average Rate</h5>
-          <br><br>
-          <div class="flex-row gap-4" style="align-items: center;">
-            <h1 class="heading-1-bold">{{ metrics.averageInterestRate.toFixed(2) }}%</h1>
-          </div>
-          <br>
-          <span class="text-grey-normal">Average interest rate</span>
-        </div>
-
-        <div class="vr m-3"></div>
-
-        <div class="p-3 carousel-card">
-          <h5 class="heading-5-medium">Status Breakdown</h5>
-          <br><br>
-          <div class="flex-column gap-2">
-            <div *ngFor="let status of getStatusEntries()" class="flex-row space-between">
-              <span class="text-grey-normal">{{ status[0] }}</span>
-              <span class="pill">{{ status[1] }}</span>
+    <!-- Metrics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <!-- Total Loans Card -->
+      <div class="bg-white rounded-lg shadow p-6 border border-gray-200">
+        <div class="flex items-center">
+          <div class="flex-1">
+            <h3 class="text-lg font-medium text-gray-900">Total Loans</h3>
+            <div class="mt-4">
+              <p class="text-3xl font-bold text-gray-900">{{ metrics.totalLoans }}</p>
+              <p class="text-sm text-gray-600 mt-1">Active loan records</p>
             </div>
+          </div>
+          <div class="ml-4">
+            <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Amount Card -->
+      <div class="bg-white rounded-lg shadow p-6 border border-gray-200">
+        <div class="flex items-center">
+          <div class="flex-1">
+            <h3 class="text-lg font-medium text-gray-900">Total Amount</h3>
+            <div class="mt-4">
+              <p class="text-3xl font-bold text-gray-900">{{ formatCurrency(metrics.totalAmount) }}</p>
+              <p class="text-sm text-gray-600 mt-1">Total portfolio value</p>
+            </div>
+          </div>
+          <div class="ml-4">
+            <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Average Rate Card -->
+      <div class="bg-white rounded-lg shadow p-6 border border-gray-200">
+        <div class="flex items-center">
+          <div class="flex-1">
+            <h3 class="text-lg font-medium text-gray-900">Average Rate</h3>
+            <div class="mt-4">
+              <p class="text-3xl font-bold text-gray-900">{{ metrics.averageInterestRate.toFixed(2) }}%</p>
+              <p class="text-sm text-gray-600 mt-1">Average interest rate</p>
+            </div>
+          </div>
+          <div class="ml-4">
+            <svg class="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Breakdown Card -->
+      <div class="bg-white rounded-lg shadow p-6 border border-gray-200">
+        <div class="flex items-center mb-4">
+          <h3 class="text-lg font-medium text-gray-900 flex-1">Status Breakdown</h3>
+          <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+          </svg>
+        </div>
+        <div class="space-y-3">
+          <div *ngFor="let status of getStatusEntries()" class="flex justify-between items-center">
+            <span class="text-sm text-gray-600">{{ status[0] }}</span>
+            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">{{ status[1] }}</span>
           </div>
         </div>
       </div>
     </div>
 
-    <br><br>
+    <!-- Quick Actions -->
+    <div class="mb-8">
+      <h2 class="text-xl font-semibold text-gray-900 mb-6">Quick Actions</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- View All Loans -->
+        <a routerLink="/loans-monitoring" 
+           class="block bg-white rounded-lg shadow p-6 border border-gray-200 hover:shadow-md transition-shadow group">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <svg class="w-6 h-6 text-blue-600 group-hover:text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
+              </svg>
+            </div>
+            <div class="ml-4">
+              <h3 class="text-lg font-medium text-gray-900 group-hover:text-blue-700">View All Loans</h3>
+              <p class="text-sm text-gray-600">Monitor and manage loan records</p>
+            </div>
+          </div>
+        </a>
 
-    <h4 class="heading-4-medium text-grey-dark">Quick Actions</h4>
-    <br>
-    <div class="flex-row gap-4">
-      <a routerLink="/loans-monitoring" class="bordered rounded p-4 flex-row gap-3" style="text-decoration: none; color: inherit; background-color: white;">
-        <span class="u-icon u-icon-24 text-primary-normal">o-table</span>
-        <div class="flex-column">
-          <h5 class="heading-5-medium">View All Loans</h5>
-          <span class="text-grey-normal text-small">Monitor and manage loan records</span>
+        <!-- Generate Report -->
+        <div class="bg-white rounded-lg shadow p-6 border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <svg class="w-6 h-6 text-green-600 group-hover:text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+              </svg>
+            </div>
+            <div class="ml-4">
+              <h3 class="text-lg font-medium text-gray-900 group-hover:text-green-700">Generate Report</h3>
+              <p class="text-sm text-gray-600">Create detailed loan portfolio report</p>
+            </div>
+          </div>
         </div>
-      </a>
 
-      <div class="bordered rounded p-4 flex-row gap-3" style="background-color: white; cursor: pointer;">
-        <span class="u-icon u-icon-24 text-primary-normal">o-download</span>
-        <div class="flex-column">
-          <h5 class="heading-5-medium">Generate Report</h5>
-          <span class="text-grey-normal text-small">Create detailed loan portfolio report</span>
-        </div>
-      </div>
-
-      <div class="bordered rounded p-4 flex-row gap-3" style="background-color: white; cursor: pointer;">
-        <span class="u-icon u-icon-24 text-primary-normal">o-gear</span>
-        <div class="flex-column">
-          <h5 class="heading-5-medium">Settings</h5>
-          <span class="text-grey-normal text-small">Configure monitoring preferences</span>
+        <!-- Settings -->
+        <div class="bg-white rounded-lg shadow p-6 border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <svg class="w-6 h-6 text-gray-600 group-hover:text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              </svg>
+            </div>
+            <div class="ml-4">
+              <h3 class="text-lg font-medium text-gray-900 group-hover:text-gray-700">Settings</h3>
+              <p class="text-sm text-gray-600">Configure monitoring preferences</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>

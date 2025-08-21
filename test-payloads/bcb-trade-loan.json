@@ -1,0 +1,16 @@
+{
+  "table": "loans",
+  "type": "INSERT",
+  "record": {
+    "loan_id": "12345678-1234-1234-1234-123456789abc",
+    "account_id": "87654321-4321-4321-4321-cba987654321",
+    "loan_amount": 500000.00,
+    "interest_rate": 4.75,
+    "start_date": "2025-08-16",
+    "end_date": "2026-08-16",
+    "repayment_frequency": "MONTHLY",
+    "outstanding_balance": 500000.00,
+    "status": "APPROVED",
+    "loan_type": "BCB_TRADE_LOAN"
+  }
+}

@@ -1,171 +1,179 @@
-<div class="container">
-  <header class="page-header">
-    <div class="flex justify-between items-center">
-      <div>
-        <h1 class="page-title">Email Notifications</h1>
-        <p class="page-subtitle">Monitor and manage email notification queue</p>
-      </div>
-      <div class="flex gap-2">
-        <button 
-          class="btn btn-primary" 
-          (click)="refreshNotifications()"
-          [disabled]="loading">
-          <i class="icon-refresh" *ngIf="!loading"></i>
-          <i class="icon-loading animate-spin" *ngIf="loading"></i>
-          Refresh
-        </button>
-      </div>
+<div class="max-w-7xl mx-auto">
+  <!-- Header -->
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900">Email Notifications</h1>
+      <p class="text-gray-600 mt-1">Monitor and manage email notification queue</p>
     </div>
-  </header>
+    <button 
+      class="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white px-4 py-2 rounded-md font-medium transition-colors flex items-center space-x-2" 
+      (click)="refreshNotifications()"
+      [disabled]="loading">
+      <svg *ngIf="!loading" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+      </svg>
+      <div *ngIf="loading" class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+      <span>Refresh</span>
+    </button>
+  </div>
 
   <!-- Filters Section -->
-  <section class="card mb-6">
-    <div class="card-header">
-      <h3 class="card-title">Filters</h3>
+  <div class="bg-white rounded-lg shadow mb-6">
+    <div class="px-6 py-4 border-b border-gray-200">
+      <h3 class="text-lg font-medium text-gray-900">Filters</h3>
     </div>
-    <div class="card-body">
+    <div class="p-6">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="form-group">
-          <label for="search" class="form-label">Search</label>
+        <div>
+          <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Search</label>
           <input 
             id="search"
             type="text" 
-            class="form-input" 
+            class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" 
             placeholder="Search subject, recipients..."
             [(ngModel)]="searchTerm">
         </div>
         
-        <div class="form-group">
-          <label for="status" class="form-label">Status</label>
-          <select id="status" class="form-select" [(ngModel)]="selectedStatus">
+        <div>
+          <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+          <select id="status" class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" [(ngModel)]="selectedStatus">
             <option value="">All Statuses</option>
             <option *ngFor="let status of availableStatuses" [value]="status">{{status}}</option>
           </select>
         </div>
 
-        <div class="form-group">
-          <label for="recipientGroup" class="form-label">Recipient Group</label>
-          <select id="recipientGroup" class="form-select" [(ngModel)]="selectedRecipientGroup">
+        <div>
+          <label for="recipientGroup" class="block text-sm font-medium text-gray-700 mb-2">Recipient Group</label>
+          <select id="recipientGroup" class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" [(ngModel)]="selectedRecipientGroup">
             <option value="">All Groups</option>
             <option *ngFor="let group of availableRecipientGroups" [value]="group">{{group}}</option>
           </select>
         </div>
 
-        <div class="form-group">
-          <label for="dateFrom" class="form-label">Date From</label>
+        <div>
+          <label for="dateFrom" class="block text-sm font-medium text-gray-700 mb-2">Date From</label>
           <input 
             id="dateFrom"
             type="datetime-local" 
-            class="form-input" 
+            class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" 
             [(ngModel)]="dateFrom">
         </div>
       </div>
       
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-        <div class="form-group">
-          <label for="dateTo" class="form-label">Date To</label>
+        <div>
+          <label for="dateTo" class="block text-sm font-medium text-gray-700 mb-2">Date To</label>
           <input 
             id="dateTo"
             type="datetime-local" 
-            class="form-input" 
+            class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" 
             [(ngModel)]="dateTo">
         </div>
       </div>
 
-      <div class="flex gap-2 mt-4">
-        <button class="btn btn-primary" (click)="applyFilters()" [disabled]="loading">
+      <div class="flex space-x-3 mt-4">
+        <button class="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white px-4 py-2 rounded-md font-medium transition-colors" (click)="applyFilters()" [disabled]="loading">
           Apply Filters
         </button>
-        <button class="btn btn-secondary" (click)="clearFilters()" [disabled]="loading">
+        <button class="bg-gray-600 hover:bg-gray-700 disabled:bg-gray-300 text-white px-4 py-2 rounded-md font-medium transition-colors" (click)="clearFilters()" [disabled]="loading">
           Clear Filters
         </button>
       </div>
     </div>
-  </section>
+  </div>
 
   <!-- Error Message -->
-  <div *ngIf="error" class="alert alert-error mb-6">
-    <i class="icon-alert-circle"></i>
-    <span>{{error}}</span>
+  <div *ngIf="error" class="bg-red-50 border border-red-200 rounded-md p-4 mb-6">
+    <div class="flex items-center">
+      <svg class="w-5 h-5 text-red-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+      </svg>
+      <span class="text-red-800">{{error}}</span>
+    </div>
   </div>
 
   <!-- Results Summary -->
   <div class="flex justify-between items-center mb-4" *ngIf="!loading && !error">
-    <span class="text-muted">
+    <span class="text-gray-600 text-sm">
       Showing {{(currentPage - 1) * pageSize + 1}} to {{getDisplayEndRecord()}} 
       of {{totalRecords}} email notifications
     </span>
   </div>
 
   <!-- Loading State -->
-  <div *ngIf="loading" class="flex justify-center items-center py-12">
-    <div class="loading-spinner"></div>
-    <span class="ml-3">Loading email notifications...</span>
+  <div *ngIf="loading" class="text-center py-12">
+    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+    <p class="text-gray-600 mt-4">Loading email notifications...</p>
   </div>
 
   <!-- Email Notifications Table -->
-  <div *ngIf="!loading && !error" class="card">
+  <div *ngIf="!loading && !error" class="bg-white rounded-lg shadow overflow-hidden">
     <div class="overflow-x-auto">
-      <table class="table">
-        <thead>
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
           <tr>
-            <th>ID</th>
-            <th>Subject</th>
-            <th>Recipients</th>
-            <th>Status</th>
-            <th>Created</th>
-            <th>Sent</th>
-            <th>Retries</th>
-            <th>Related Entity</th>
-            <th>Actions</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Recipients</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sent</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Retries</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Related Entity</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
           </tr>
         </thead>
-        <tbody>
-          <tr *ngFor="let notification of filteredNotifications; trackBy: trackByNotification">
-            <td class="font-mono text-sm">{{notification.id}}</td>
-            <td>
-              <div class="max-w-xs truncate" [title]="notification.subject">
+        <tbody class="bg-white divide-y divide-gray-200">
+          <tr *ngFor="let notification of filteredNotifications; trackBy: trackByNotification" class="hover:bg-gray-50">
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-900">{{notification.id}}</td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="max-w-xs truncate text-sm text-gray-900" [title]="notification.subject">
                 {{notification.subject}}
               </div>
             </td>
-            <td>
+            <td class="px-6 py-4 whitespace-nowrap">
               <div class="max-w-xs">
-                <span class="text-sm" [title]="getRecipientEmails(notification.recipientEmails).join(', ')">
+                <span class="text-sm text-gray-900" [title]="getRecipientEmails(notification.recipientEmails).join(', ')">
                   {{formatRecipients(notification.recipientEmails)}}
                 </span>
-                <div class="text-xs text-muted">{{notification.recipientGroup}}</div>
+                <div class="text-xs text-gray-500">{{notification.recipientGroup}}</div>
               </div>
             </td>
-            <td>
-              <span class="badge" [ngClass]="getStatusBadgeClass(notification.status)">
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full" [ngClass]="getStatusBadgeClass(notification.status)">
                 {{notification.status}}
               </span>
             </td>
-            <td class="text-sm">{{formatTimestamp(notification.createdAt)}}</td>
-            <td class="text-sm">{{formatTimestamp(notification.sentAt)}}</td>
-            <td class="text-center">
-              <span class="text-sm">{{notification.retryCount}}/{{notification.maxRetries}}</span>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{formatTimestamp(notification.createdAt)}}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{formatTimestamp(notification.sentAt)}}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-center">
+              <span class="text-sm text-gray-900">{{notification.retryCount}}/{{notification.maxRetries}}</span>
             </td>
-            <td class="text-sm">{{getRelatedEntityDisplay(notification)}}</td>
-            <td>
-              <div class="flex gap-1">
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{getRelatedEntityDisplay(notification)}}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+              <div class="flex space-x-2">
                 <button 
                   *ngIf="canRetry(notification)"
-                  class="btn btn-sm btn-primary"
+                  class="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-50 transition-colors"
                   (click)="retryFailedEmail(notification)"
                   title="Retry failed email">
-                  <i class="icon-refresh"></i>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                  </svg>
                 </button>
                 <button 
-                  class="btn btn-sm btn-secondary"
+                  class="text-gray-600 hover:text-gray-900 p-1 rounded hover:bg-gray-50 transition-colors"
                   title="View details">
-                  <i class="icon-eye"></i>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </svg>
                 </button>
               </div>
             </td>
           </tr>
           <tr *ngIf="filteredNotifications.length === 0">
-            <td colspan="9" class="text-center py-8 text-muted">
+            <td colspan="9" class="px-6 py-8 text-center text-gray-500">
               No email notifications found
             </td>
           </tr>
@@ -174,20 +182,20 @@
     </div>
 
     <!-- Pagination -->
-    <div class="card-footer" *ngIf="totalPages > 1">
+    <div class="px-6 py-4 border-t border-gray-200" *ngIf="totalPages > 1">
       <div class="flex justify-between items-center">
-        <span class="text-sm text-muted">
+        <span class="text-sm text-gray-600">
           Page {{currentPage}} of {{totalPages}}
         </span>
-        <div class="flex gap-1">
+        <div class="flex space-x-1">
           <button 
-            class="btn btn-sm btn-secondary" 
+            class="px-3 py-1 text-sm bg-gray-600 hover:bg-gray-700 disabled:bg-gray-300 text-white rounded transition-colors" 
             (click)="changePage(1)"
             [disabled]="currentPage === 1">
             First
           </button>
           <button 
-            class="btn btn-sm btn-secondary" 
+            class="px-3 py-1 text-sm bg-gray-600 hover:bg-gray-700 disabled:bg-gray-300 text-white rounded transition-colors" 
             (click)="changePage(currentPage - 1)"
             [disabled]="currentPage === 1">
             Previous
@@ -195,20 +203,20 @@
           
           <button 
             *ngFor="let page of getPageNumbers()"
-            class="btn btn-sm"
-            [ngClass]="page === currentPage ? 'btn-primary' : 'btn-secondary'"
+            class="px-3 py-1 text-sm rounded transition-colors"
+            [ngClass]="page === currentPage ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-gray-600 hover:bg-gray-700 text-white'"
             (click)="changePage(page)">
             {{page}}
           </button>
           
           <button 
-            class="btn btn-sm btn-secondary" 
+            class="px-3 py-1 text-sm bg-gray-600 hover:bg-gray-700 disabled:bg-gray-300 text-white rounded transition-colors" 
             (click)="changePage(currentPage + 1)"
             [disabled]="currentPage === totalPages">
             Next
           </button>
           <button 
-            class="btn btn-sm btn-secondary" 
+            class="px-3 py-1 text-sm bg-gray-600 hover:bg-gray-700 disabled:bg-gray-300 text-white rounded transition-colors" 
             (click)="changePage(totalPages)"
             [disabled]="currentPage === totalPages">
             Last

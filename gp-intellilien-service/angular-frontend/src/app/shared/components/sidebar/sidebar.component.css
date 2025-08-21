@@ -1,8 +1,0 @@
-/* Styles for SidebarComponent */
-
-/* Logo styling - limit width to 160px */
-.sidebar img {
-  max-width: 160px;
-  height: auto;
-  object-fit: contain;
-}

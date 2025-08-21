@@ -93,14 +93,19 @@ export class LoansMonitoringComponent implements OnInit {
     }).format(new Date(date));
   }
 
-  getStatusClass(status: string): string {
+
+  getStatusBadgeClass(status: string): string {
     switch (status.toLowerCase()) {
-      case 'received': return 'chip-primary';
-      case 'processing': return 'chip-warning';
-      case 'approved': return 'chip-success';
-      case 'rejected': return 'chip-error';
-      default: return 'chip';
+      case 'received': return 'bg-blue-100 text-blue-800';
+      case 'processing': return 'bg-yellow-100 text-yellow-800';
+      case 'approved': return 'bg-green-100 text-green-800';
+      case 'rejected': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
     }
+  }
+
+  trackByLoan(index: number, loan: LoanMonitoringRecord): any {
+    return loan.id;
   }
 
   // Event handlers for dropdown actions
