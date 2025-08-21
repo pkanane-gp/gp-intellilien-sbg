@@ -27,12 +27,16 @@ public class EmailOutboxProcessor {
     @ConfigProperty(name = "email.outbox.processor.batch-size", defaultValue = "10")
     int batchSize;
 
-    @Scheduled(every = "{email.outbox.processor.interval}", delay = 10)
+    @Scheduled(every = "10s")
+    @Transactional
     public void processOutboxEmails() {
         if (!processorEnabled) {
+            LOGGER.debug("Email outbox processor is disabled");
             return;
         }
 
+        LOGGER.info("🔄 EmailOutboxProcessor scheduled task executing at: " + java.time.ZonedDateTime.now());
+        
         try {
             processPendingEmails();
             processFailedRetryableEmails();
@@ -81,8 +85,8 @@ public class EmailOutboxProcessor {
             // Parse recipient emails from JSON array format
             List<String> recipients = parseRecipientEmails(emailOutbox.recipientEmails);
             
-            // Create and send email
-            Mail mail = Mail.withText(recipients.get(0), emailOutbox.subject, emailOutbox.body);
+            // Create and send email as HTML
+            Mail mail = Mail.withHtml(recipients.get(0), emailOutbox.subject, emailOutbox.body);
             
             // Add additional recipients if any
             if (recipients.size() > 1) {

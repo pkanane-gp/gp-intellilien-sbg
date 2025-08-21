@@ -1,0 +1,26 @@
+🏦 NEW BCB TRADE LOAN MONITORING RECORD CREATED
+===============================================
+
+A new monitoring record has been created and requires your attention.
+
+RECORD DETAILS:
+- Record ID: {{recordId}}
+- Loan ID: {{loanId}}
+- Account ID: {{accountId}}
+- Loan Amount: ${{loanAmount}}
+- Interest Rate: {{interestRate}}%
+- Repayment Frequency: {{repaymentFrequency}}
+- Loan Period: {{loanStartDate}} to {{loanEndDate}}
+- Current Status: {{workflowStatus}}
+- Created At: {{createdAt}}
+
+NEXT STEPS:
+• Review the loan details for compliance requirements
+• Verify the monitoring parameters are correctly set
+• Initiate any required follow-up processes
+
+Dashboard: {{dashboardUrl}}
+
+---
+This is an automated notification from the GP Intellilien Processing System
+Generated on {{currentDate}} | BCB Trade Loan Monitoring Service

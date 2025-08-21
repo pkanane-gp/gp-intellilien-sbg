@@ -2,8 +2,43 @@
 
 # GP Intellilien Development Environment Startup Script
 # This script starts the complete development environment
+# Usage: ./start-dev.sh [--restart] [--kill-ports] [--help]
 
 set -e
+
+# Parse command line arguments
+RESTART_MODE=false
+KILL_PORTS_ONLY=false
+
+for arg in "$@"; do
+    case $arg in
+        --restart)
+            RESTART_MODE=true
+            shift
+            ;;
+        --kill-ports)
+            KILL_PORTS_ONLY=true
+            shift
+            ;;
+        --help|-h)
+            echo "GP Intellilien Development Environment"
+            echo ""
+            echo "Usage: $0 [options]"
+            echo ""
+            echo "Options:"
+            echo "  --restart      Kill existing processes and restart services"
+            echo "  --kill-ports   Only kill processes on ports 8080 and 4200, then exit"
+            echo "  --help, -h     Show this help message"
+            echo ""
+            exit 0
+            ;;
+        *)
+            echo "Unknown option: $arg"
+            echo "Use --help for usage information"
+            exit 1
+            ;;
+    esac
+done
 
 # Colors for output
 RED='\033[0;31m'
@@ -113,21 +148,45 @@ else
     echo -e "${YELLOW}   Ensure PostgreSQL is running on $DB_HOST:$DB_PORT${NC}"
 fi
 
-# Check if ports are available
-echo -e "\n${BLUE}🔌 Checking port availability...${NC}"
-if port_in_use 8080; then
-    echo -e "${RED}❌ Port 8080 is already in use (Backend API)${NC}"
-    echo -e "${YELLOW}   Please stop the service using port 8080 or change the configuration${NC}"
-    exit 1
-fi
-echo -e "${GREEN}✅ Port 8080 available (Backend API)${NC}"
+# Function to kill processes on a port
+kill_port_processes() {
+    local port=$1
+    local service_name=$2
+    
+    if port_in_use $port; then
+        echo -e "${YELLOW}⚠️  Port $port is in use by $service_name - killing existing processes...${NC}"
+        lsof -ti:$port | xargs -r kill -9 2>/dev/null
+        sleep 2
+        
+        if port_in_use $port; then
+            echo -e "${RED}❌ Failed to free port $port${NC}"
+            exit 1
+        else
+            echo -e "${GREEN}✅ Port $port freed${NC}"
+        fi
+    else
+        echo -e "${GREEN}✅ Port $port available ($service_name)${NC}"
+    fi
+}
 
-if port_in_use 4200; then
-    echo -e "${RED}❌ Port 4200 is already in use (Frontend)${NC}"
-    echo -e "${YELLOW}   Please stop the service using port 4200 or change the configuration${NC}"
-    exit 1
+# Handle kill-ports-only mode
+if [ "$KILL_PORTS_ONLY" = true ]; then
+    echo -e "${BLUE}🔌 Killing processes on ports 8080 and 4200...${NC}"
+    kill_port_processes 8080 "Backend API"
+    kill_port_processes 4200 "Frontend"
+    echo -e "${GREEN}✅ Ports cleared. Exiting.${NC}"
+    exit 0
 fi
-echo -e "${GREEN}✅ Port 4200 available (Frontend)${NC}"
+
+# Check and free ports if needed (or if in restart mode)
+if [ "$RESTART_MODE" = true ]; then
+    echo -e "\n${BLUE}🔄 Restart mode: Killing existing processes...${NC}"
+else
+    echo -e "\n${BLUE}🔌 Checking and freeing ports if needed...${NC}"
+fi
+
+kill_port_processes 8080 "Backend API"
+kill_port_processes 4200 "Frontend"
 
 # Check directories
 echo -e "\n${BLUE}📁 Checking project structure...${NC}"
@@ -267,6 +326,7 @@ echo -e "   🔧 Backend API:      ${GREEN}http://localhost:8080${NC}"
 echo -e "   📊 Data Index:       ${GREEN}http://localhost:8180${NC}"
 echo -e "   📖 API Docs:         ${GREEN}http://localhost:8080/q/swagger-ui${NC}"
 echo -e "   ❤️  Health Check:     ${GREEN}http://localhost:8080/q/health${NC}"
+echo -e "   📧 Mailpit (Emails): ${GREEN}http://localhost:54324${NC}"
 
 echo -e "\n${BLUE}🧪 Test Commands:${NC}"
 echo -e "   # Send BCB Trade Loan (triggers process)"
@@ -292,11 +352,16 @@ echo -e "   📧 Email Queue       →  ${GREEN}http://localhost:4200/email-noti
 echo -e "   📋 Audit Trails     →  ${GREEN}http://localhost:4200/audit-trails${NC}"
 
 echo -e "\n${BLUE}ℹ️  Notes:${NC}"
-echo -e "   • Email processor runs every 30 seconds"
+echo -e "   • Email processor runs every 10 seconds"
 echo -e "   • BPMN processes only BCB_TRADE_LOAN types"
 echo -e "   • All tables are auto-created on first run"
 echo -e "   • Live reload is enabled for both services"
 echo -e "   • See README.md for configuration options"
+
+echo -e "\n${BLUE}🔄 Script Options:${NC}"
+echo -e "   • ${YELLOW}./start-dev.sh --restart${NC}     - Kill existing processes and restart"
+echo -e "   • ${YELLOW}./start-dev.sh --kill-ports${NC}  - Only kill processes on ports 8080/4200"
+echo -e "   • ${YELLOW}./start-dev.sh --help${NC}        - Show help message"
 
 echo -e "\n${YELLOW}Press Ctrl+C to stop the services${NC}"
 

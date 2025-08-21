@@ -3,14 +3,26 @@ package io.greyparrot;
 import io.greyparrot.dto.Loan;
 import io.greyparrot.model.MonitoringRecord;
 import io.greyparrot.model.EmailOutbox;
+import io.greyparrot.service.EmailTemplateService;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import javax.enterprise.context.ApplicationScoped;
+import javax.inject.Inject;
 import javax.inject.Named;
 import javax.transaction.Transactional;
 import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @ApplicationScoped
 public class CreateMonitoringRecord {
+
+    @Inject
+    EmailTemplateService templateService;
+
+    @Inject
+    ObjectMapper objectMapper;
 
     @ConfigProperty(name = "email.loan-monitoring.enabled", defaultValue = "true")
     boolean emailEnabled;
@@ -18,8 +30,14 @@ public class CreateMonitoringRecord {
     @ConfigProperty(name = "email.loan-monitoring.recipient-group", defaultValue = "loan-monitoring-team@greyparrot.io")
     String recipientGroup;
 
-    @ConfigProperty(name = "email.loan-monitoring.subject-template", defaultValue = "New BCB Trade Loan Monitoring Record Created - ID: {recordId}")
+    @ConfigProperty(name = "email.loan-monitoring.subject-template", defaultValue = "New BCB Trade Loan Monitoring Record Created - ID: {{recordId}}")
     String subjectTemplate;
+
+    @ConfigProperty(name = "email.loan-monitoring.template-name", defaultValue = "loan-monitoring-created")
+    String templateName;
+
+    @ConfigProperty(name = "email.loan-monitoring.dashboard-url", defaultValue = "http://localhost:4200/loans-monitoring")
+    String dashboardUrl;
 
     // The method name "executeWorkItem" matches the 'serviceoperation' in the BPMN.
     // The @Named("LoanPayload") annotation on the parameter matches the Data Input name.
@@ -59,9 +77,13 @@ public class CreateMonitoringRecord {
         try {
             EmailOutbox emailOutbox = new EmailOutbox();
             emailOutbox.recipientGroup = recipientGroup;
+            Map<String, Object> templateVariables = buildTemplateVariables(record);
+            
             emailOutbox.recipientEmails = "[\"" + recipientGroup + "\"]"; // JSON array format
-            emailOutbox.subject = subjectTemplate.replace("{recordId}", record.id.toString());
-            emailOutbox.body = buildEmailBody(record);
+            emailOutbox.subject = processTemplate(subjectTemplate, templateVariables);
+            emailOutbox.body = templateService.renderTemplate(templateName, templateVariables, "html");
+            emailOutbox.templateName = templateName;
+            emailOutbox.templateVariables = objectMapper.writeValueAsString(templateVariables);
             emailOutbox.relatedEntityType = "MonitoringRecord";
             emailOutbox.relatedEntityId = record.id;
             emailOutbox.createdAt = ZonedDateTime.now();
@@ -72,27 +94,39 @@ public class CreateMonitoringRecord {
             System.out.println("Email notification queued for monitoring record ID: " + record.id);
         } catch (Exception e) {
             System.err.println("Failed to queue email notification for record " + record.id + ": " + e.getMessage());
-            // Note: This will cause the entire transaction to rollback if email queueing fails
             throw new RuntimeException("Failed to queue email notification", e);
         }
     }
 
-    private String buildEmailBody(MonitoringRecord record) {
-        StringBuilder body = new StringBuilder();
-        body.append("A new BCB Trade Loan monitoring record has been created.\n\n");
-        body.append("Record Details:\n");
-        body.append("- Record ID: ").append(record.id).append("\n");
-        body.append("- Source Loan ID: ").append(record.sourceLoanId).append("\n");
-        body.append("- Account ID: ").append(record.sourceAccountId).append("\n");
-        body.append("- Loan Amount: ").append(record.loanAmount).append("\n");
-        body.append("- Interest Rate: ").append(record.interestRate).append("%\n");
-        body.append("- Repayment Frequency: ").append(record.repaymentFrequency).append("\n");
-        body.append("- Loan Period: ").append(record.loanStartDate).append(" to ").append(record.loanEndDate).append("\n");
-        body.append("- Workflow Status: ").append(record.workflowStatus).append("\n");
-        body.append("- Created At: ").append(record.createdAt).append("\n\n");
-        body.append("Please review this record in the monitoring system.\n");
-        body.append("\nThis is an automated notification from the GP Intellilien Processing System.");
+    private Map<String, Object> buildTemplateVariables(MonitoringRecord record) {
+        Map<String, Object> variables = new HashMap<>();
         
-        return body.toString();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z");
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        
+        variables.put("recordId", record.id);
+        variables.put("loanId", record.sourceLoanId);
+        variables.put("accountId", record.sourceAccountId);
+        variables.put("loanAmount", String.format("%.2f", record.loanAmount));
+        variables.put("interestRate", String.format("%.2f", record.interestRate));
+        variables.put("repaymentFrequency", record.repaymentFrequency);
+        variables.put("loanStartDate", record.loanStartDate != null ? record.loanStartDate.format(dateFormatter) : "N/A");
+        variables.put("loanEndDate", record.loanEndDate != null ? record.loanEndDate.format(dateFormatter) : "N/A");
+        variables.put("workflowStatus", record.workflowStatus);
+        variables.put("createdAt", record.createdAt.format(formatter));
+        variables.put("currentDate", ZonedDateTime.now().format(formatter));
+        variables.put("dashboardUrl", dashboardUrl);
+        
+        return variables;
+    }
+    
+    private String processTemplate(String template, Map<String, Object> variables) {
+        String result = template;
+        for (Map.Entry<String, Object> entry : variables.entrySet()) {
+            String placeholder = "{{" + entry.getKey() + "}}";
+            String value = entry.getValue() != null ? entry.getValue().toString() : "";
+            result = result.replace(placeholder, value);
+        }
+        return result;
     }
 }
