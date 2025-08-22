@@ -3,15 +3,14 @@ package io.greyparrot.dto;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.UUID;
 
 public class Loan {
 
     @JsonProperty("loan_id")
-    private UUID loanId;
+    private String loanId;
 
     @JsonProperty("account_id")
-    private UUID accountId;
+    private String accountId;
 
     @JsonProperty("loan_amount")
     private BigDecimal loanAmount;
@@ -38,19 +37,19 @@ public class Loan {
 
     // --- GETTERS AND SETTERS ADDED BELOW ---
 
-    public UUID getLoanId() {
+    public String getLoanId() {
         return loanId;
     }
 
-    public void setLoanId(UUID loanId) {
+    public void setLoanId(String loanId) {
         this.loanId = loanId;
     }
 
-    public UUID getAccountId() {
+    public String getAccountId() {
         return accountId;
     }
 
-    public void setAccountId(UUID accountId) {
+    public void setAccountId(String accountId) {
         this.accountId = accountId;
     }
 

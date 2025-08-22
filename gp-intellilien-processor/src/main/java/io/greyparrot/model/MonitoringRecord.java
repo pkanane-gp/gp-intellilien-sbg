@@ -8,17 +8,15 @@ import javax.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
-import java.util.UUID;
-
 @Entity
 @Table(name = "loan_monitoring_records")
 public class MonitoringRecord extends PanacheEntity {
     
     @Column(name = "source_loan_id", nullable = false)
-    public UUID sourceLoanId;
+    public String sourceLoanId;
     
     @Column(name = "source_account_id", nullable = false)
-    public UUID sourceAccountId;
+    public String sourceAccountId;
 
     @Column(name = "loan_amount", nullable = false)
     public BigDecimal loanAmount;

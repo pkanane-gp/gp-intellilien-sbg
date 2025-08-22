@@ -46,9 +46,12 @@ public class CreateMonitoringRecord {
     // The @Named("LoanPayload") annotation on the parameter matches the Data Input name.
     @Transactional
     public void executeWorkItem(@Named("LoanPayload") Loan loanData) {
-        System.out.println("Executing service method 'CreateMonitoringRecord'...");
-
+        System.out.println("🔥 KOGITO SERVICE CALLED: CreateMonitoringRecord.executeWorkItem()");
+        System.out.println("🔥 LoanData received: " + (loanData != null ? "NOT NULL" : "NULL"));
+        
         if (loanData != null) {
+            System.out.println("🔥 Processing loan: " + loanData.getLoanId());
+            System.out.println("🔥 Email enabled: " + emailEnabled);
             MonitoringRecord record = new MonitoringRecord();
 
             record.sourceLoanId = loanData.getLoanId();
@@ -63,13 +66,16 @@ public class CreateMonitoringRecord {
             record.workflowLastUpdate = ZonedDateTime.now();
             record.createdAt = ZonedDateTime.now();
             
+            System.out.println("🔥 About to persist monitoring record...");
             record.persist();
-
-            System.out.println("Successfully saved monitoring record with ID: " + record.id);
+            System.out.println("🔥 Successfully saved monitoring record with ID: " + record.id);
 
             // Create email notification using outbox pattern (within same transaction)
             if (emailEnabled) {
+                System.out.println("🔥 Creating email notification for record ID: " + record.id);
                 createEmailNotification(record);
+            } else {
+                System.out.println("🔥 Email notifications are DISABLED");
             }
         } else {
             System.err.println("Could not create monitoring record because LoanPayload was null.");
