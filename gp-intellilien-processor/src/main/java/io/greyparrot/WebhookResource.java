@@ -82,6 +82,12 @@ public class WebhookResource {
 
             Map<String, Object> params = new HashMap<>();
             params.put("transaction", transactionData);
+            // Deposits credit the monitored account; fall back to account_id if no credit leg
+            String monitoredAccountId = transactionData.getCreditAccountId() != null
+                ? transactionData.getCreditAccountId() : transactionData.getAccountId();
+            params.put("accountId", monitoredAccountId);
+            params.put("amount", transactionData.getAmount() != null
+                ? transactionData.getAmount().doubleValue() : 0.0);
 
             Model model = transactionProcess.createModel();
             model.fromMap(params);

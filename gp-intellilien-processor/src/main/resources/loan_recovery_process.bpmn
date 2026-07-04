@@ -9,9 +9,18 @@
   <bpmn2:itemDefinition id="__D97BC19F-BB5C-4C29-A442-6087E246FEC9_ExpectedAmountInputXItem" structureRef="java.lang.Double"/>
   <bpmn2:itemDefinition id="__B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_AccountIdInputXItem" structureRef="java.lang.String"/>
   <bpmn2:itemDefinition id="__C5B8B92E-9004-4AC0-B2C1-F27919D2E136_DebitActionInputXItem" structureRef="java.lang.String"/>
-  <bpmn2:itemDefinition id="__C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AmountInputXItem" structureRef="java.lang.String"/>
+  <bpmn2:itemDefinition id="__C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AmountInputXItem" structureRef="java.lang.Double"/>
   <bpmn2:itemDefinition id="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_InMessageType" structureRef=""/>
   <bpmn2:itemDefinition id="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_OutMessageType" structureRef=""/>
+  <bpmn2:itemDefinition id="_transactionItem" structureRef="io.greyparrot.dto.Transaction"/>
+  <bpmn2:itemDefinition id="_accountIdItem" structureRef="java.lang.String"/>
+  <bpmn2:itemDefinition id="_amountItem" structureRef="java.lang.Double"/>
+  <bpmn2:itemDefinition id="_expectedAmountItem" structureRef="java.lang.Double"/>
+  <bpmn2:itemDefinition id="_debitActionItem" structureRef="java.lang.String"/>
+  <bpmn2:itemDefinition id="__B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_ResultOutputXItem" structureRef="java.lang.Double"/>
+  <bpmn2:itemDefinition id="__D97BC19F-BB5C-4C29-A442-6087E246FEC9_DebitActionOutputXItem" structureRef="java.lang.String"/>
+  <bpmn2:itemDefinition id="__C5B8B92E-9004-4AC0-B2C1-F27919D2E136_ExpectedAmountInputXItem" structureRef="java.lang.Double"/>
+  <bpmn2:itemDefinition id="__C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AccountIdInputXItem" structureRef="java.lang.String"/>
   <bpmn2:message id="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_InMessage" itemRef="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_InMessageType"/>
   <bpmn2:message id="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_OutMessage" itemRef="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_OutMessageType"/>
   <bpmn2:interface id="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_ServiceInterface" name="io.greyparrot.FetchLoanDetails" implementationRef="io.greyparrot.FetchLoanDetails">
@@ -32,6 +41,11 @@
     <bpmn2:participant id="_D8284B6E-4CAF-4C93-AF81-4424AA79845E" name="Pool Participant" processRef="loan_recovery_process"/>
   </bpmn2:collaboration>
   <bpmn2:process id="loan_recovery_process" drools:packageName="com.example" drools:version="1.0" drools:adHoc="false" name="loan_recovery_process" isExecutable="true" processType="Public">
+    <bpmn2:property id="transaction" itemSubjectRef="_transactionItem" name="transaction"/>
+    <bpmn2:property id="accountId" itemSubjectRef="_accountIdItem" name="accountId"/>
+    <bpmn2:property id="amount" itemSubjectRef="_amountItem" name="amount"/>
+    <bpmn2:property id="expectedAmount" itemSubjectRef="_expectedAmountItem" name="expectedAmount"/>
+    <bpmn2:property id="debitAction" itemSubjectRef="_debitActionItem" name="debitAction"/>
     <bpmn2:sequenceFlow id="_9753A27F-FF40-4E4F-9777-298D1FD4EF84" sourceRef="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136" targetRef="_7CFF043E-5B1E-465C-BD85-DB93301CD213"/>
     <bpmn2:sequenceFlow id="_C275D844-63E1-40D1-AA1A-3BF53CF4D4EE" sourceRef="_D97BC19F-BB5C-4C29-A442-6087E246FEC9" targetRef="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136">
       <bpmn2:extensionElements>
@@ -67,8 +81,8 @@
       <bpmn2:outgoing>_9753A27F-FF40-4E4F-9777-298D1FD4EF84</bpmn2:outgoing>
       <bpmn2:ioSpecification>
         <bpmn2:dataInput id="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_DebitActionInputX" drools:dtype="java.lang.String" itemSubjectRef="__C5B8B92E-9004-4AC0-B2C1-F27919D2E136_DebitActionInputXItem" name="DebitAction"/>
-        <bpmn2:dataInput id="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AmountInputX" drools:dtype="java.lang.String" itemSubjectRef="__C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AmountInputXItem" name="Amount"/>
-        <bpmn2:dataInput id="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_ExpectedAmountInputX" drools:dtype="java.lang.String" itemSubjectRef="__C5B8B92E-9004-4AC0-B2C1-F27919D2E136_ExpectedAmountInputXItem" name="ExpectedAmount"/>
+        <bpmn2:dataInput id="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AmountInputX" drools:dtype="java.lang.Double" itemSubjectRef="__C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AmountInputXItem" name="Amount"/>
+        <bpmn2:dataInput id="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_ExpectedAmountInputX" drools:dtype="java.lang.Double" itemSubjectRef="__C5B8B92E-9004-4AC0-B2C1-F27919D2E136_ExpectedAmountInputXItem" name="ExpectedAmount"/>
         <bpmn2:dataInput id="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AccountIdInputX" drools:dtype="java.lang.String" itemSubjectRef="__C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AccountIdInputXItem" name="AccountId"/>
         <bpmn2:inputSet>
           <bpmn2:dataInputRefs>_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_DebitActionInputX</bpmn2:dataInputRefs>
@@ -78,25 +92,19 @@
         </bpmn2:inputSet>
       </bpmn2:ioSpecification>
       <bpmn2:dataInputAssociation>
-        <bpmn2:sourceRef>DebitAction</bpmn2:sourceRef>
+        <bpmn2:sourceRef>debitAction</bpmn2:sourceRef>
         <bpmn2:targetRef>_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_DebitActionInputX</bpmn2:targetRef>
       </bpmn2:dataInputAssociation>
       <bpmn2:dataInputAssociation>
+        <bpmn2:sourceRef>amount</bpmn2:sourceRef>
         <bpmn2:targetRef>_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AmountInputX</bpmn2:targetRef>
-        <bpmn2:assignment>
-          <bpmn2:from xsi:type="bpmn2:tFormalExpression"><![CDATA[2500.0]]></bpmn2:from>
-          <bpmn2:to xsi:type="bpmn2:tFormalExpression"><![CDATA[_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AmountInputX]]></bpmn2:to>
-        </bpmn2:assignment>
       </bpmn2:dataInputAssociation>
       <bpmn2:dataInputAssociation>
+        <bpmn2:sourceRef>expectedAmount</bpmn2:sourceRef>
         <bpmn2:targetRef>_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_ExpectedAmountInputX</bpmn2:targetRef>
-        <bpmn2:assignment>
-          <bpmn2:from xsi:type="bpmn2:tFormalExpression"><![CDATA[2000.0]]></bpmn2:from>
-          <bpmn2:to xsi:type="bpmn2:tFormalExpression"><![CDATA[_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_ExpectedAmountInputX]]></bpmn2:to>
-        </bpmn2:assignment>
       </bpmn2:dataInputAssociation>
       <bpmn2:dataInputAssociation>
-        <bpmn2:sourceRef>AccountId</bpmn2:sourceRef>
+        <bpmn2:sourceRef>accountId</bpmn2:sourceRef>
         <bpmn2:targetRef>_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AccountIdInputX</bpmn2:targetRef>
       </bpmn2:dataInputAssociation>
     </bpmn2:serviceTask>
@@ -151,22 +159,16 @@
         </bpmn2:assignment>
       </bpmn2:dataInputAssociation>
       <bpmn2:dataInputAssociation>
+        <bpmn2:sourceRef>amount</bpmn2:sourceRef>
         <bpmn2:targetRef>_D97BC19F-BB5C-4C29-A442-6087E246FEC9_DepositAmountInputX</bpmn2:targetRef>
-        <bpmn2:assignment>
-          <bpmn2:from xsi:type="bpmn2:tFormalExpression"><![CDATA[2500.0]]></bpmn2:from>
-          <bpmn2:to xsi:type="bpmn2:tFormalExpression"><![CDATA[_D97BC19F-BB5C-4C29-A442-6087E246FEC9_DepositAmountInputX]]></bpmn2:to>
-        </bpmn2:assignment>
       </bpmn2:dataInputAssociation>
       <bpmn2:dataInputAssociation>
+        <bpmn2:sourceRef>expectedAmount</bpmn2:sourceRef>
         <bpmn2:targetRef>_D97BC19F-BB5C-4C29-A442-6087E246FEC9_ExpectedAmountInputX</bpmn2:targetRef>
-        <bpmn2:assignment>
-          <bpmn2:from xsi:type="bpmn2:tFormalExpression"><![CDATA[2000.0]]></bpmn2:from>
-          <bpmn2:to xsi:type="bpmn2:tFormalExpression"><![CDATA[_D97BC19F-BB5C-4C29-A442-6087E246FEC9_ExpectedAmountInputX]]></bpmn2:to>
-        </bpmn2:assignment>
       </bpmn2:dataInputAssociation>
       <bpmn2:dataOutputAssociation>
         <bpmn2:sourceRef>_D97BC19F-BB5C-4C29-A442-6087E246FEC9_DebitActionOutputX</bpmn2:sourceRef>
-        <bpmn2:targetRef>DebitAction</bpmn2:targetRef>
+        <bpmn2:targetRef>debitAction</bpmn2:targetRef>
       </bpmn2:dataOutputAssociation>
     </bpmn2:businessRuleTask>
     <bpmn2:serviceTask id="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC" drools:serviceimplementation="Java" drools:serviceinterface="io.greyparrot.FetchLoanDetails" drools:serviceoperation="executeWorkItem" name="Fetch Loan Details" implementation="Java" operationRef="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_ServiceOperation">
@@ -179,17 +181,22 @@
       <bpmn2:outgoing>_BB600A13-FC01-4AAD-B112-D04C758E9692</bpmn2:outgoing>
       <bpmn2:ioSpecification>
         <bpmn2:dataInput id="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_AccountIdInputX" drools:dtype="java.lang.String" itemSubjectRef="__B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_AccountIdInputXItem" name="AccountId"/>
+        <bpmn2:dataOutput id="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_ResultOutputX" drools:dtype="java.lang.Double" itemSubjectRef="__B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_ResultOutputXItem" name="Result"/>
         <bpmn2:inputSet>
           <bpmn2:dataInputRefs>_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_AccountIdInputX</bpmn2:dataInputRefs>
         </bpmn2:inputSet>
+        <bpmn2:outputSet>
+          <bpmn2:dataOutputRefs>_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_ResultOutputX</bpmn2:dataOutputRefs>
+        </bpmn2:outputSet>
       </bpmn2:ioSpecification>
       <bpmn2:dataInputAssociation>
+        <bpmn2:sourceRef>accountId</bpmn2:sourceRef>
         <bpmn2:targetRef>_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_AccountIdInputX</bpmn2:targetRef>
-        <bpmn2:assignment>
-          <bpmn2:from xsi:type="bpmn2:tFormalExpression"><![CDATA["8e6e9ad7-7ecb-4d02-9d0b-9a9119e2c7f3"]]></bpmn2:from>
-          <bpmn2:to xsi:type="bpmn2:tFormalExpression"><![CDATA[_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_AccountIdInputX]]></bpmn2:to>
-        </bpmn2:assignment>
       </bpmn2:dataInputAssociation>
+      <bpmn2:dataOutputAssociation>
+        <bpmn2:sourceRef>_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_ResultOutputX</bpmn2:sourceRef>
+        <bpmn2:targetRef>expectedAmount</bpmn2:targetRef>
+      </bpmn2:dataOutputAssociation>
     </bpmn2:serviceTask>
     <bpmn2:endEvent id="_412150FC-F021-4657-888C-17C859438470" name="Transaction Ignored">
       <bpmn2:extensionElements>

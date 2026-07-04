@@ -23,22 +23,16 @@ public class ExecuteDebitAction {
     EmailTemplateService emailTemplateService;
 
     @Transactional
-    public void executeWorkItem(@Named("DebitAction") String debitAction, @Named("Amount") String amountStr, 
-                               @Named("ExpectedAmount") String expectedAmountStr, @Named("AccountId") String accountId) {
+    public void executeWorkItem(@Named("DebitAction") String debitAction, @Named("Amount") Double actualAmount,
+                               @Named("ExpectedAmount") Double expectedAmount, @Named("AccountId") String accountId) {
         System.out.println("🔥 KOGITO SERVICE CALLED: ExecuteDebitAction.executeWorkItem()");
         System.out.println("🔥 Executing debit action: " + debitAction);
-        System.out.println("🔥 Amount string received: " + amountStr);
-        System.out.println("🔥 Expected amount: " + expectedAmountStr);
         System.out.println("🔥 Account ID: " + accountId);
-        
-        // Convert string to double for processing
-        Double actualAmount = Double.parseDouble(amountStr);
-        Double expectedAmount = Double.parseDouble(expectedAmountStr);
         System.out.println("🔥 Actual amount: " + actualAmount);
         System.out.println("🔥 Expected amount: " + expectedAmount);
         
         // Execute different actions based on DMN decision
-        switch (debitAction) {
+        switch (debitAction != null ? debitAction : "Unknown") {
             case "Under Payment":
                 System.out.println("🔥 UNDER PAYMENT DETECTED!");
                 System.out.println("🔥 → Sending reminder notification to customer");

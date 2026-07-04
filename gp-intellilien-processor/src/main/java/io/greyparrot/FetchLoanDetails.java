@@ -30,54 +30,52 @@ public class FetchLoanDetails {
         System.out.println("🔥 Fetching loan details for account ID: " + accountId);
         
         try {
-            // Get loans for this account using POST with filters
+            // The corebanking API has no loan-search endpoint: GET /loans returns all loans
+            // and we filter for this account's active BCB Trade Loan client-side.
             String loansUrl = loanServiceBaseUrl + "/loans";
-            String requestBody = String.format(
-                "{\"account_id\":\"%s\",\"loan_type\":\"BCB_TRADE_LOAN\",\"status\":\"Active\"}", 
-                accountId
-            );
             System.out.println("🔥 Calling loan service: " + loansUrl);
-            System.out.println("🔥 Request body: " + requestBody);
-            
+
             HttpClient client = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(10))
                 .build();
-                
+
             HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()
                 .uri(URI.create(loansUrl))
-                .header("Content-Type", "application/json")
                 .header("Accept", "application/json")
                 .timeout(Duration.ofSeconds(30))
-                .POST(HttpRequest.BodyPublishers.ofString(requestBody));
+                .GET();
 
-            // Supabase Edge Functions require both headers unless deployed with --no-verify-jwt
+            // corebanking's auth middleware validates a custom x-api-key header against its
+            // api_keys table (it ignores the standard Supabase apikey/Bearer headers).
             if (loanServiceApiKey != null && !loanServiceApiKey.isBlank()) {
-                requestBuilder.header("apikey", loanServiceApiKey);
-                requestBuilder.header("Authorization", "Bearer " + loanServiceApiKey);
+                requestBuilder.header("x-api-key", loanServiceApiKey);
             }
 
             HttpRequest request = requestBuilder.build();
-                
+
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            
+
             if (response.statusCode() == 200) {
                 JsonNode jsonResponse = objectMapper.readTree(response.body());
                 JsonNode data = jsonResponse.get("data");
-                
-                if (data != null && data.isArray() && data.size() > 0) {
-                    // Get the first active BCB Trade Loan
-                    JsonNode firstLoan = data.get(0);
-                    Double outstandingBalance = firstLoan.get("outstanding_balance").asDouble();
-                    String loanId = firstLoan.get("loan_id").asText();
-                    
-                    System.out.println("🔥 Found loan ID: " + loanId);
-                    System.out.println("🔥 Outstanding balance: " + outstandingBalance);
-                    
-                    return outstandingBalance;
-                } else {
-                    System.out.println("🔥 No active BCB Trade Loans found for account: " + accountId);
-                    return 0.0; // Default if no loan found
+
+                if (data != null && data.isArray()) {
+                    for (JsonNode loan : data) {
+                        if (accountId.equals(loan.path("account_id").asText())
+                                && "BCB_TRADE_LOAN".equals(loan.path("loan_type").asText())
+                                && "Active".equals(loan.path("status").asText())) {
+                            Double outstandingBalance = loan.path("outstanding_balance").asDouble();
+                            String loanId = loan.path("loan_id").asText();
+
+                            System.out.println("🔥 Found loan ID: " + loanId);
+                            System.out.println("🔥 Outstanding balance: " + outstandingBalance);
+
+                            return outstandingBalance;
+                        }
+                    }
                 }
+                System.out.println("🔥 No active BCB Trade Loans found for account: " + accountId);
+                return 0.0; // Default if no loan found
             } else {
                 System.err.println("🔥 Failed to fetch loans. Status: " + response.statusCode());
                 System.err.println("🔥 Response: " + response.body());

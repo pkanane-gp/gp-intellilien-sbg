@@ -30,10 +30,11 @@ services:
     environment:
       QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://postgres:5432/gp_intellilien_db
       SMTP_HOST: mailpit
-      # Overrides the corebanking defaults baked into application.properties.
-      # Leave unset to use those defaults; set in a .env file to override.
+      # COREBANKING_API_KEY is corebanking's x-api-key (secret) — set it in a .env
+      # file next to this compose file (gitignored). Base URL default lives in
+      # application.properties; override here only for a different deployment.
       COREBANKING_BASE_URL: ${COREBANKING_BASE_URL:-https://bkclatwirugxogrfbhno.supabase.co/functions/v1/corebanking}
-      COREBANKING_API_KEY: ${COREBANKING_API_KEY:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrY2xhdHdpcnVneG9ncmZiaG5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDQwNTEyNjEsImV4cCI6MjA1OTYyNzI2MX0.0pTdPekzWT_rhX1Cdo4fR5mg1bSlc6IgSucIeucOL0w}
+      COREBANKING_API_KEY: ${COREBANKING_API_KEY:-}
     ports:
       - "8080:8080"
     depends_on:

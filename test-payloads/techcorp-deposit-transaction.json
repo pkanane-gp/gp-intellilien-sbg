@@ -1,0 +1,27 @@
+{
+  "type": "INSERT",
+  "table": "transactions",
+  "record": {
+    "transaction_id": "7f1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+    "account_id": "3c69d5ad-b6f2-7ee6-fb8a-75374108af6b",
+    "transaction_type": "Deposit",
+    "amount": 44400,
+    "currency": "GHS",
+    "transaction_date": "2026-07-04T10:30:00.000Z",
+    "description": "TechCorp Ghana loan repayment deposit",
+    "reference": "DEP-2026070410300001",
+    "status": "Completed",
+    "debit_account_id": "cash-vault-account-id",
+    "credit_account_id": "3c69d5ad-b6f2-7ee6-fb8a-75374108af6b",
+    "created_at": "2026-07-04T10:30:00.000Z",
+    "updated_at": "2026-07-04T10:30:00.000Z"
+  },
+  "enhanced_info": {
+    "debit_account_id": "cash-vault-account-id",
+    "credit_account_id": "3c69d5ad-b6f2-7ee6-fb8a-75374108af6b",
+    "transaction_reference": "DEP-2026070410300001",
+    "is_double_entry_complete": true
+  },
+  "schema": "public",
+  "old_record": null
+}
