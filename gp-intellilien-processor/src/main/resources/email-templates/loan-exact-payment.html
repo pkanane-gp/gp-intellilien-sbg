@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Confirmation - BCB Trade Loan</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #d4edda;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: #155724;
+            margin: 0;
+            font-size: 24px;
+        }
+        .content {
+            background-color: #ffffff;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #c3e6cb;
+            margin: 15px 0;
+        }
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .details-table th,
+        .details-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .details-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+            width: 40%;
+        }
+        .amount {
+            color: #28a745;
+            font-weight: 600;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-weight: 600;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>✅ Payment Confirmed - BCB Trade Loan</h1>
+        <p>Thank you! Your loan payment has been successfully processed.</p>
+    </div>
+    
+    <div class="content">
+        <div class="success">
+            <strong>Payment Successful:</strong> Your payment of ${{actualAmount}} has been applied to your loan account.
+        </div>
+        
+        <h2>Payment Details</h2>
+        <table class="details-table">
+            <tr>
+                <th>Loan ID</th>
+                <td>{{loanId}}</td>
+            </tr>
+            <tr>
+                <th>Account ID</th>
+                <td>{{accountId}}</td>
+            </tr>
+            <tr>
+                <th>Payment Amount</th>
+                <td class="amount"><strong>${{actualAmount}}</strong></td>
+            </tr>
+            <tr>
+                <th>Payment Date</th>
+                <td>{{paymentDate}}</td>
+            </tr>
+            <tr>
+                <th>Transaction ID</th>
+                <td>{{transactionId}}</td>
+            </tr>
+            <tr>
+                <th>Previous Balance</th>
+                <td>${{previousBalance}}</td>
+            </tr>
+            <tr>
+                <th>New Outstanding Balance</th>
+                <td class="amount"><strong>${{newBalance}}</strong></td>
+            </tr>
+        </table>
+        
+        <h3>What Happens Next</h3>
+        <ul>
+            <li><strong>Payment Applied:</strong> Your payment has been credited to your loan account</li>
+            <li><strong>Balance Updated:</strong> Your outstanding balance has been reduced</li>
+            <li><strong>Next Payment:</strong> Due on {{nextPaymentDate}}</li>
+            <li><strong>Interest Calculation:</strong> Updated based on new balance</li>
+        </ul>
+        
+        <div style="text-align: center; margin: 20px 0;">
+            <a href="{{statementUrl}}" class="btn">View Account Statement</a>
+        </div>
+        
+        <p><strong>Thank you</strong> for your timely payment. Keep up the excellent payment history!</p>
+    </div>
+    
+    <div class="footer">
+        <p>This is an automated confirmation from the <strong>GP Intellilien Processing System</strong></p>
+        <p>BCB Trade Loan Services | {{currentDate}}</p>
+        <p>Keep this email as your payment receipt.</p>
+    </div>
+</body>
+</html>

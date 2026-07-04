@@ -1,7 +1,9 @@
 package io.greyparrot;
 
 import io.greyparrot.dto.Loan;
+import io.greyparrot.dto.Transaction;
 import io.greyparrot.dto.WebhookPayload;
+import io.greyparrot.dto.TransactionWebhookPayload;
 
 import org.kie.kogito.Model;
 import org.kie.kogito.process.Process;
@@ -64,5 +66,37 @@ public class WebhookResource {
 
         LOGGER.warn("Webhook received but not processed (type was not INSERT or record was null)");
         return "Webhook event ignored.";
+    }
+
+    @POST
+    @Path("/transactions")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String handleTransactionWebhook(TransactionWebhookPayload payload) {
+        LOGGER.info("Received transaction webhook for table '{}' of type '{}'", payload.table, payload.type);
+
+        if ("INSERT".equals(payload.type) && payload.record != null) {
+            Transaction transactionData = payload.record;
+
+            Process<? extends Model> transactionProcess = processes.processById("loan_recovery_process");
+
+            Map<String, Object> params = new HashMap<>();
+            params.put("transaction", transactionData);
+
+            Model model = transactionProcess.createModel();
+            model.fromMap(params);
+
+            ProcessInstance<?> instance = transactionProcess.createInstance(model);
+            instance.start();
+
+            String instanceId = instance.id();
+            LOGGER.info("Successfully started transaction process instance {} for transaction {}", 
+                instanceId, transactionData.getTransactionId());
+
+            return "Transaction process started with ID: " + instanceId;
+        }
+
+        LOGGER.warn("Transaction webhook received but not processed (type was not INSERT or record was null)");
+        return "Transaction webhook event ignored.";
     }
 }

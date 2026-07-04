@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dmn:definitions xmlns:dmn="http://www.omg.org/spec/DMN/20180521/MODEL/" xmlns="https://kiegroup.org/dmn/_7A2AADC6-9F52-4280-ADE5-68CB5BB0C7E6" xmlns:feel="http://www.omg.org/spec/DMN/20180521/FEEL/" xmlns:kie="http://www.drools.org/kie/dmn/1.2" xmlns:dmndi="http://www.omg.org/spec/DMN/20180521/DMNDI/" xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" id="_452D4BE1-5CFE-475A-9D74-202845E1117E" name="debit_decision_rules" typeLanguage="http://www.omg.org/spec/DMN/20180521/FEEL/" namespace="https://kiegroup.org/dmn/_7A2AADC6-9F52-4280-ADE5-68CB5BB0C7E6">
+  <dmn:extensionElements/>
+  <dmn:inputData id="_69EF6405-A067-440A-B278-41BEFA4A844D" name="Deposit Amount">
+    <dmn:extensionElements/>
+    <dmn:variable id="_E1737BC1-42E1-4E65-9A53-D8C24450781C" name="Deposit Amount" typeRef="number"/>
+  </dmn:inputData>
+  <dmn:inputData id="_F1171967-C311-47E1-B005-9CA442D0DD87" name="Expected Amount">
+    <dmn:extensionElements/>
+    <dmn:variable id="_51B59ED9-6909-48C9-A1A2-49E3A6066719" name="Expected Amount" typeRef="number"/>
+  </dmn:inputData>
+  <dmn:decision id="_57CBA68F-8B72-41D8-9AC5-2FFBDC90B797" name="Determin Debit Action">
+    <dmn:extensionElements/>
+    <dmn:variable id="_24CF163B-6F11-43DE-BECA-4DCC64B8B3A3" name="Determin Debit Action" typeRef="string"/>
+    <dmn:informationRequirement id="_154FDFE5-B82B-4E97-A542-19F47E40F3D4">
+      <dmn:requiredInput href="#_69EF6405-A067-440A-B278-41BEFA4A844D"/>
+    </dmn:informationRequirement>
+    <dmn:informationRequirement id="_A451B0B4-92F6-49AD-B59C-CB1A3368CBF4">
+      <dmn:requiredInput href="#_F1171967-C311-47E1-B005-9CA442D0DD87"/>
+    </dmn:informationRequirement>
+    <dmn:decisionTable id="_6AF760A3-506B-4E65-91A2-C46387936E3E" hitPolicy="UNIQUE" preferredOrientation="Rule-as-Row">
+      <dmn:input id="_E085E8DA-13D4-44CE-BCB7-1AC9B03F672F">
+        <dmn:inputExpression id="_6DB4C3F4-2880-42FE-8DE7-50C05D5E58E2" typeRef="number">
+          <dmn:text>Deposit Amount</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="_BF4B7145-C682-4D00-934B-CD410DD90126">
+        <dmn:inputExpression id="_95C69D3B-CA2F-4762-8DDE-53D197EECA1A" typeRef="number">
+          <dmn:text>Expected Amount</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="_21350663-13EF-4B4B-8CC4-F2581DF77ED5"/>
+      <dmn:annotation name="annotation-1"/>
+      <dmn:rule id="_2EBB7211-FBF6-4A10-B9DD-3032150EE3CA">
+        <dmn:inputEntry id="_7ECEDC9E-DB3E-471E-81BD-6759B67B5AF2">
+          <dmn:text>&lt; Expected Amount</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="_21EA74F4-4674-4FA9-A974-7C9ECB399D7C">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="_4A3ACDAD-8922-4963-A3C6-4ABE5B86ABB0">
+          <dmn:text>"Under Payment"</dmn:text>
+        </dmn:outputEntry>
+        <dmn:annotationEntry>
+          <dmn:text/>
+        </dmn:annotationEntry>
+      </dmn:rule>
+      <dmn:rule id="_DA119527-0B2C-4F6C-871B-4023E7575DEB">
+        <dmn:inputEntry id="_43E7EA18-F97C-4BEE-BDC4-7AB096D4B836">
+          <dmn:text>== Expected Amount</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="_2AE3B5CC-7D1B-4EE7-88F7-C7085E2247A5">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="_42CF5DF9-5854-455F-BD23-DEA779CD1D90">
+          <dmn:text>"Exact Payment"</dmn:text>
+        </dmn:outputEntry>
+        <dmn:annotationEntry>
+          <dmn:text/>
+        </dmn:annotationEntry>
+      </dmn:rule>
+      <dmn:rule id="_14F91908-E227-4A3F-A024-6C6EF0DB0BF1">
+        <dmn:inputEntry id="_9D0BA236-BFAD-4637-B44B-46D8C953A94A">
+          <dmn:text>&gt; Expected Amount</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="_C31FD756-D914-4FBC-B1D0-5506BB94B03E">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="_6E32DABE-3957-4E4D-B183-6F140ED07578">
+          <dmn:text>"Overpayment"</dmn:text>
+        </dmn:outputEntry>
+        <dmn:annotationEntry>
+          <dmn:text/>
+        </dmn:annotationEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="_69EACB36-D1A7-4B95-B2AC-210AF40756ED" name="DRG">
+      <di:extension>
+        <kie:ComponentsWidthsExtension>
+          <kie:ComponentWidths dmnElementRef="_6AF760A3-506B-4E65-91A2-C46387936E3E">
+            <kie:width>50</kie:width>
+            <kie:width>202</kie:width>
+            <kie:width>201</kie:width>
+            <kie:width>209</kie:width>
+            <kie:width>100</kie:width>
+          </kie:ComponentWidths>
+        </kie:ComponentsWidthsExtension>
+      </di:extension>
+      <dmndi:DMNShape id="dmnshape-drg-_69EF6405-A067-440A-B278-41BEFA4A844D" dmnElementRef="_69EF6405-A067-440A-B278-41BEFA4A844D" isCollapsed="false">
+        <dmndi:DMNStyle>
+          <dmndi:FillColor red="255" green="255" blue="255"/>
+          <dmndi:StrokeColor red="0" green="0" blue="0"/>
+          <dmndi:FontColor red="0" green="0" blue="0"/>
+        </dmndi:DMNStyle>
+        <dc:Bounds x="166.59813084112147" y="90" width="100" height="50"/>
+        <dmndi:DMNLabel/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="dmnshape-drg-_F1171967-C311-47E1-B005-9CA442D0DD87" dmnElementRef="_F1171967-C311-47E1-B005-9CA442D0DD87" isCollapsed="false">
+        <dmndi:DMNStyle>
+          <dmndi:FillColor red="255" green="255" blue="255"/>
+          <dmndi:StrokeColor red="0" green="0" blue="0"/>
+          <dmndi:FontColor red="0" green="0" blue="0"/>
+        </dmndi:DMNStyle>
+        <dc:Bounds x="390" y="90" width="100" height="50"/>
+        <dmndi:DMNLabel/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="dmnshape-drg-_57CBA68F-8B72-41D8-9AC5-2FFBDC90B797" dmnElementRef="_57CBA68F-8B72-41D8-9AC5-2FFBDC90B797" isCollapsed="false">
+        <dmndi:DMNStyle>
+          <dmndi:FillColor red="255" green="255" blue="255"/>
+          <dmndi:StrokeColor red="0" green="0" blue="0"/>
+          <dmndi:FontColor red="0" green="0" blue="0"/>
+        </dmndi:DMNStyle>
+        <dc:Bounds x="279" y="216" width="100" height="50"/>
+        <dmndi:DMNLabel/>
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="dmnedge-drg-_154FDFE5-B82B-4E97-A542-19F47E40F3D4" dmnElementRef="_154FDFE5-B82B-4E97-A542-19F47E40F3D4">
+        <di:waypoint x="216.59813084112147" y="115"/>
+        <di:waypoint x="329" y="216"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="dmnedge-drg-_A451B0B4-92F6-49AD-B59C-CB1A3368CBF4" dmnElementRef="_A451B0B4-92F6-49AD-B59C-CB1A3368CBF4">
+        <di:waypoint x="440" y="115"/>
+        <di:waypoint x="329" y="216"/>
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</dmn:definitions>

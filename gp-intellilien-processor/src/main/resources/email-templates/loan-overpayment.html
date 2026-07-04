@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Overpayment Received - BCB Trade Loan</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #cce7ff;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: #004085;
+            margin: 0;
+            font-size: 24px;
+        }
+        .content {
+            background-color: #ffffff;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .info {
+            background-color: #cce7ff;
+            color: #004085;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #9fcfff;
+            margin: 15px 0;
+        }
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .details-table th,
+        .details-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .details-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+            width: 40%;
+        }
+        .excess {
+            color: #007bff;
+            font-weight: 600;
+        }
+        .credit {
+            color: #28a745;
+            font-weight: 600;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-weight: 600;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>💰 Overpayment Received - BCB Trade Loan</h1>
+        <p>You've made a payment above the required amount. Your excess has been credited.</p>
+    </div>
+    
+    <div class="content">
+        <div class="info">
+            <strong>Overpayment Processed:</strong> Your payment of ${{actualAmount}} exceeds the expected payment of ${{expectedAmount}}. The excess has been handled according to your preferences.
+        </div>
+        
+        <h2>Payment Details</h2>
+        <table class="details-table">
+            <tr>
+                <th>Loan ID</th>
+                <td>{{loanId}}</td>
+            </tr>
+            <tr>
+                <th>Account ID</th>
+                <td>{{accountId}}</td>
+            </tr>
+            <tr>
+                <th>Expected Payment</th>
+                <td>${{expectedAmount}}</td>
+            </tr>
+            <tr>
+                <th>Your Payment</th>
+                <td><strong>${{actualAmount}}</strong></td>
+            </tr>
+            <tr>
+                <th>Excess Amount</th>
+                <td class="excess"><strong>${{excessAmount}}</strong></td>
+            </tr>
+            <tr>
+                <th>Payment Date</th>
+                <td>{{paymentDate}}</td>
+            </tr>
+            <tr>
+                <th>Transaction ID</th>
+                <td>{{transactionId}}</td>
+            </tr>
+        </table>
+        
+        <h3>Excess Payment Handling</h3>
+        <table class="details-table">
+            <tr>
+                <th>Applied to Loan Principal</th>
+                <td class="credit">${{principalReduction}}</td>
+            </tr>
+            <tr>
+                <th>Account Credit Balance</th>
+                <td class="credit">${{creditBalance}}</td>
+            </tr>
+            <tr>
+                <th>New Outstanding Balance</th>
+                <td class="credit"><strong>${{newBalance}}</strong></td>
+            </tr>
+            <tr>
+                <th>Interest Saved</th>
+                <td class="credit">${{interestSaved}}</td>
+            </tr>
+        </table>
+        
+        <h3>Benefits of Your Overpayment</h3>
+        <ul>
+            <li><strong>Reduced Principal:</strong> Your loan balance has been reduced by the excess amount</li>
+            <li><strong>Interest Savings:</strong> You'll save ${{interestSaved}} in future interest charges</li>
+            <li><strong>Faster Payoff:</strong> Your loan will be paid off {{monthsEarlier}} months earlier</li>
+            <li><strong>Credit Available:</strong> You have a credit balance of ${{creditBalance}} for future payments</li>
+        </ul>
+        
+        <div style="text-align: center; margin: 20px 0;">
+            <a href="{{statementUrl}}" class="btn" style="margin-right: 10px;">View Updated Statement</a>
+            <a href="{{paymentScheduleUrl}}" class="btn">View Payment Schedule</a>
+        </div>
+        
+        <p><strong>Great job!</strong> Extra payments like this help you save money and pay off your loan faster.</p>
+    </div>
+    
+    <div class="footer">
+        <p>This is an automated notification from the <strong>GP Intellilien Processing System</strong></p>
+        <p>BCB Trade Loan Services | {{currentDate}}</p>
+        <p>Thank you for your responsible loan management.</p>
+    </div>
+</body>
+</html>

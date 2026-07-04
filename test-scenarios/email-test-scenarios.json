@@ -1,0 +1,50 @@
+[
+  {
+    "scenario": "Under Payment - Reminder Email",
+    "description": "Customer pays less than expected monthly payment",
+    "test_data": {
+      "deposit_amount": 750.0,
+      "expected_amount": 1000.0,
+      "account_id": "ACC_UNDER_TEST",
+      "dmn_expected_result": "Under Payment"
+    },
+    "expected_email": {
+      "template": "loan-under-payment",
+      "subject": "Payment Reminder - BCB Trade Loan",
+      "key_content": ["shortfall amount", "reminder notification", "⚠️"],
+      "action_buttons": ["Make Payment Now"]
+    }
+  },
+  {
+    "scenario": "Exact Payment - Confirmation Email", 
+    "description": "Customer pays exactly the expected monthly payment",
+    "test_data": {
+      "deposit_amount": 1000.0,
+      "expected_amount": 1000.0,
+      "account_id": "ACC_EXACT_TEST",
+      "dmn_expected_result": "Exact Payment"
+    },
+    "expected_email": {
+      "template": "loan-exact-payment",
+      "subject": "Payment Confirmation - BCB Trade Loan",
+      "key_content": ["Payment Successful", "successfully processed", "✅"],
+      "action_buttons": ["View Account Statement"]
+    }
+  },
+  {
+    "scenario": "Overpayment - Excess Credit Email",
+    "description": "Customer pays more than expected monthly payment",
+    "test_data": {
+      "deposit_amount": 1250.0,
+      "expected_amount": 1000.0,
+      "account_id": "ACC_OVER_TEST", 
+      "dmn_expected_result": "Overpayment"
+    },
+    "expected_email": {
+      "template": "loan-overpayment",
+      "subject": "Overpayment Processed - BCB Trade Loan",
+      "key_content": ["excess amount", "interest savings", "💰"],
+      "action_buttons": ["View Updated Statement", "View Payment Schedule"]
+    }
+  }
+]

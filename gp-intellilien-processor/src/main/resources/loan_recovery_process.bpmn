@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn2:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:bpsim="http://www.bpsim.org/schemas/1.0" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:drools="http://www.jboss.org/drools" id="_pgIXUGFVED6HgZaev9w1bw" xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL BPMN20.xsd http://www.jboss.org/drools drools.xsd http://www.bpsim.org/schemas/1.0 bpsim.xsd http://www.omg.org/spec/DD/20100524/DC DC.xsd http://www.omg.org/spec/DD/20100524/DI DI.xsd " exporter="jBPM Process Modeler" exporterVersion="2.0" targetNamespace="http://www.omg.org/bpmn20">
+  <bpmn2:itemDefinition id="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_InMessageType" structureRef=""/>
+  <bpmn2:itemDefinition id="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_OutMessageType" structureRef=""/>
+  <bpmn2:itemDefinition id="__D97BC19F-BB5C-4C29-A442-6087E246FEC9_namespaceInputXItem" structureRef="java.lang.String"/>
+  <bpmn2:itemDefinition id="__D97BC19F-BB5C-4C29-A442-6087E246FEC9_modelInputXItem" structureRef="java.lang.String"/>
+  <bpmn2:itemDefinition id="__D97BC19F-BB5C-4C29-A442-6087E246FEC9_decisionInputXItem" structureRef="java.lang.String"/>
+  <bpmn2:itemDefinition id="__D97BC19F-BB5C-4C29-A442-6087E246FEC9_DepositAmountInputXItem" structureRef="java.lang.Double"/>
+  <bpmn2:itemDefinition id="__D97BC19F-BB5C-4C29-A442-6087E246FEC9_ExpectedAmountInputXItem" structureRef="java.lang.Double"/>
+  <bpmn2:itemDefinition id="__B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_AccountIdInputXItem" structureRef="java.lang.String"/>
+  <bpmn2:itemDefinition id="__C5B8B92E-9004-4AC0-B2C1-F27919D2E136_DebitActionInputXItem" structureRef="java.lang.String"/>
+  <bpmn2:itemDefinition id="__C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AmountInputXItem" structureRef="java.lang.String"/>
+  <bpmn2:itemDefinition id="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_InMessageType" structureRef=""/>
+  <bpmn2:itemDefinition id="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_OutMessageType" structureRef=""/>
+  <bpmn2:message id="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_InMessage" itemRef="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_InMessageType"/>
+  <bpmn2:message id="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_OutMessage" itemRef="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_OutMessageType"/>
+  <bpmn2:interface id="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_ServiceInterface" name="io.greyparrot.FetchLoanDetails" implementationRef="io.greyparrot.FetchLoanDetails">
+    <bpmn2:operation id="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_ServiceOperation" name="executeWorkItem" implementationRef="executeWorkItem">
+      <bpmn2:inMessageRef>_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_InMessage</bpmn2:inMessageRef>
+      <bpmn2:outMessageRef>_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_OutMessage</bpmn2:outMessageRef>
+    </bpmn2:operation>
+  </bpmn2:interface>
+  <bpmn2:message id="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_InMessage" itemRef="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_InMessageType"/>
+  <bpmn2:message id="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_OutMessage" itemRef="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_OutMessageType"/>
+  <bpmn2:interface id="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_ServiceInterface" name="io.greyparrot.ExecuteDebitAction" implementationRef="io.greyparrot.ExecuteDebitAction">
+    <bpmn2:operation id="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_ServiceOperation" name="executeWorkItem" implementationRef="executeWorkItem">
+      <bpmn2:inMessageRef>_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_InMessage</bpmn2:inMessageRef>
+      <bpmn2:outMessageRef>_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_OutMessage</bpmn2:outMessageRef>
+    </bpmn2:operation>
+  </bpmn2:interface>
+  <bpmn2:collaboration id="_22449264-BDE9-4822-AE9C-02FEFD381B56" name="Default Collaboration">
+    <bpmn2:participant id="_D8284B6E-4CAF-4C93-AF81-4424AA79845E" name="Pool Participant" processRef="loan_recovery_process"/>
+  </bpmn2:collaboration>
+  <bpmn2:process id="loan_recovery_process" drools:packageName="com.example" drools:version="1.0" drools:adHoc="false" name="loan_recovery_process" isExecutable="true" processType="Public">
+    <bpmn2:sequenceFlow id="_9753A27F-FF40-4E4F-9777-298D1FD4EF84" sourceRef="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136" targetRef="_7CFF043E-5B1E-465C-BD85-DB93301CD213"/>
+    <bpmn2:sequenceFlow id="_C275D844-63E1-40D1-AA1A-3BF53CF4D4EE" sourceRef="_D97BC19F-BB5C-4C29-A442-6087E246FEC9" targetRef="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136">
+      <bpmn2:extensionElements>
+        <drools:metaData name="isAutoConnection.target">
+          <drools:metaValue><![CDATA[true]]></drools:metaValue>
+        </drools:metaData>
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="_BB600A13-FC01-4AAD-B112-D04C758E9692" sourceRef="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC" targetRef="_D97BC19F-BB5C-4C29-A442-6087E246FEC9"/>
+    <bpmn2:sequenceFlow id="_85B60E92-C093-441A-A540-E43CE634E2CD" name="Yes" sourceRef="_0443FCE8-D4C5-492D-9EB8-33A937A590CC" targetRef="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC">
+      <bpmn2:extensionElements>
+        <drools:metaData name="elementname">
+          <drools:metaValue><![CDATA[Yes]]></drools:metaValue>
+        </drools:metaData>
+      </bpmn2:extensionElements>
+      <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression"><![CDATA[return true;]]></bpmn2:conditionExpression>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="_79D33CAA-0664-4D86-9B67-8497300C6A9E" name="No" sourceRef="_0443FCE8-D4C5-492D-9EB8-33A937A590CC" targetRef="_412150FC-F021-4657-888C-17C859438470">
+      <bpmn2:extensionElements>
+        <drools:metaData name="elementname">
+          <drools:metaValue><![CDATA[No]]></drools:metaValue>
+        </drools:metaData>
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="_D288D392-4249-4A0C-B1E8-DD309D96EF3E" sourceRef="_D808990B-8159-41C4-91A7-D056E9E49213" targetRef="_0443FCE8-D4C5-492D-9EB8-33A937A590CC"/>
+    <bpmn2:serviceTask id="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136" drools:serviceimplementation="Java" drools:serviceinterface="io.greyparrot.ExecuteDebitAction" drools:serviceoperation="executeWorkItem" name="Execute Debit Action" implementation="Java" operationRef="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_ServiceOperation">
+      <bpmn2:extensionElements>
+        <drools:metaData name="elementname">
+          <drools:metaValue><![CDATA[Execute Debit Action]]></drools:metaValue>
+        </drools:metaData>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>_C275D844-63E1-40D1-AA1A-3BF53CF4D4EE</bpmn2:incoming>
+      <bpmn2:outgoing>_9753A27F-FF40-4E4F-9777-298D1FD4EF84</bpmn2:outgoing>
+      <bpmn2:ioSpecification>
+        <bpmn2:dataInput id="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_DebitActionInputX" drools:dtype="java.lang.String" itemSubjectRef="__C5B8B92E-9004-4AC0-B2C1-F27919D2E136_DebitActionInputXItem" name="DebitAction"/>
+        <bpmn2:dataInput id="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AmountInputX" drools:dtype="java.lang.String" itemSubjectRef="__C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AmountInputXItem" name="Amount"/>
+        <bpmn2:dataInput id="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_ExpectedAmountInputX" drools:dtype="java.lang.String" itemSubjectRef="__C5B8B92E-9004-4AC0-B2C1-F27919D2E136_ExpectedAmountInputXItem" name="ExpectedAmount"/>
+        <bpmn2:dataInput id="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AccountIdInputX" drools:dtype="java.lang.String" itemSubjectRef="__C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AccountIdInputXItem" name="AccountId"/>
+        <bpmn2:inputSet>
+          <bpmn2:dataInputRefs>_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_DebitActionInputX</bpmn2:dataInputRefs>
+          <bpmn2:dataInputRefs>_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AmountInputX</bpmn2:dataInputRefs>
+          <bpmn2:dataInputRefs>_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_ExpectedAmountInputX</bpmn2:dataInputRefs>
+          <bpmn2:dataInputRefs>_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AccountIdInputX</bpmn2:dataInputRefs>
+        </bpmn2:inputSet>
+      </bpmn2:ioSpecification>
+      <bpmn2:dataInputAssociation>
+        <bpmn2:sourceRef>DebitAction</bpmn2:sourceRef>
+        <bpmn2:targetRef>_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_DebitActionInputX</bpmn2:targetRef>
+      </bpmn2:dataInputAssociation>
+      <bpmn2:dataInputAssociation>
+        <bpmn2:targetRef>_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AmountInputX</bpmn2:targetRef>
+        <bpmn2:assignment>
+          <bpmn2:from xsi:type="bpmn2:tFormalExpression"><![CDATA[2500.0]]></bpmn2:from>
+          <bpmn2:to xsi:type="bpmn2:tFormalExpression"><![CDATA[_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AmountInputX]]></bpmn2:to>
+        </bpmn2:assignment>
+      </bpmn2:dataInputAssociation>
+      <bpmn2:dataInputAssociation>
+        <bpmn2:targetRef>_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_ExpectedAmountInputX</bpmn2:targetRef>
+        <bpmn2:assignment>
+          <bpmn2:from xsi:type="bpmn2:tFormalExpression"><![CDATA[2000.0]]></bpmn2:from>
+          <bpmn2:to xsi:type="bpmn2:tFormalExpression"><![CDATA[_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_ExpectedAmountInputX]]></bpmn2:to>
+        </bpmn2:assignment>
+      </bpmn2:dataInputAssociation>
+      <bpmn2:dataInputAssociation>
+        <bpmn2:sourceRef>AccountId</bpmn2:sourceRef>
+        <bpmn2:targetRef>_C5B8B92E-9004-4AC0-B2C1-F27919D2E136_AccountIdInputX</bpmn2:targetRef>
+      </bpmn2:dataInputAssociation>
+    </bpmn2:serviceTask>
+    <bpmn2:endEvent id="_7CFF043E-5B1E-465C-BD85-DB93301CD213">
+      <bpmn2:incoming>_9753A27F-FF40-4E4F-9777-298D1FD4EF84</bpmn2:incoming>
+    </bpmn2:endEvent>
+    <bpmn2:businessRuleTask id="_D97BC19F-BB5C-4C29-A442-6087E246FEC9" name="Determine Debit Action" implementation="http://www.jboss.org/drools/dmn">
+      <bpmn2:extensionElements>
+        <drools:metaData name="elementname">
+          <drools:metaValue><![CDATA[Determine Debit Action]]></drools:metaValue>
+        </drools:metaData>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>_BB600A13-FC01-4AAD-B112-D04C758E9692</bpmn2:incoming>
+      <bpmn2:outgoing>_C275D844-63E1-40D1-AA1A-3BF53CF4D4EE</bpmn2:outgoing>
+      <bpmn2:ioSpecification>
+        <bpmn2:dataInput id="_D97BC19F-BB5C-4C29-A442-6087E246FEC9_namespaceInputX" drools:dtype="java.lang.String" itemSubjectRef="__D97BC19F-BB5C-4C29-A442-6087E246FEC9_namespaceInputXItem" name="namespace"/>
+        <bpmn2:dataInput id="_D97BC19F-BB5C-4C29-A442-6087E246FEC9_modelInputX" drools:dtype="java.lang.String" itemSubjectRef="__D97BC19F-BB5C-4C29-A442-6087E246FEC9_modelInputXItem" name="model"/>
+        <bpmn2:dataInput id="_D97BC19F-BB5C-4C29-A442-6087E246FEC9_decisionInputX" drools:dtype="java.lang.String" itemSubjectRef="__D97BC19F-BB5C-4C29-A442-6087E246FEC9_decisionInputXItem" name="decision"/>
+        <bpmn2:dataInput id="_D97BC19F-BB5C-4C29-A442-6087E246FEC9_DepositAmountInputX" drools:dtype="java.lang.Double" itemSubjectRef="__D97BC19F-BB5C-4C29-A442-6087E246FEC9_DepositAmountInputXItem" name="Deposit Amount"/>
+        <bpmn2:dataInput id="_D97BC19F-BB5C-4C29-A442-6087E246FEC9_ExpectedAmountInputX" drools:dtype="java.lang.Double" itemSubjectRef="__D97BC19F-BB5C-4C29-A442-6087E246FEC9_ExpectedAmountInputXItem" name="Expected Amount"/>
+        <bpmn2:dataOutput id="_D97BC19F-BB5C-4C29-A442-6087E246FEC9_DebitActionOutputX" drools:dtype="java.lang.String" itemSubjectRef="__D97BC19F-BB5C-4C29-A442-6087E246FEC9_DebitActionOutputXItem" name="Determin Debit Action"/>
+        <bpmn2:inputSet>
+          <bpmn2:dataInputRefs>_D97BC19F-BB5C-4C29-A442-6087E246FEC9_namespaceInputX</bpmn2:dataInputRefs>
+          <bpmn2:dataInputRefs>_D97BC19F-BB5C-4C29-A442-6087E246FEC9_modelInputX</bpmn2:dataInputRefs>
+          <bpmn2:dataInputRefs>_D97BC19F-BB5C-4C29-A442-6087E246FEC9_decisionInputX</bpmn2:dataInputRefs>
+          <bpmn2:dataInputRefs>_D97BC19F-BB5C-4C29-A442-6087E246FEC9_DepositAmountInputX</bpmn2:dataInputRefs>
+          <bpmn2:dataInputRefs>_D97BC19F-BB5C-4C29-A442-6087E246FEC9_ExpectedAmountInputX</bpmn2:dataInputRefs>
+        </bpmn2:inputSet>
+        <bpmn2:outputSet>
+          <bpmn2:dataOutputRefs>_D97BC19F-BB5C-4C29-A442-6087E246FEC9_DebitActionOutputX</bpmn2:dataOutputRefs>
+        </bpmn2:outputSet>
+      </bpmn2:ioSpecification>
+      <bpmn2:dataInputAssociation>
+        <bpmn2:targetRef>_D97BC19F-BB5C-4C29-A442-6087E246FEC9_namespaceInputX</bpmn2:targetRef>
+        <bpmn2:assignment>
+          <bpmn2:from xsi:type="bpmn2:tFormalExpression"><![CDATA[https://kiegroup.org/dmn/_7A2AADC6-9F52-4280-ADE5-68CB5BB0C7E6]]></bpmn2:from>
+          <bpmn2:to xsi:type="bpmn2:tFormalExpression"><![CDATA[_D97BC19F-BB5C-4C29-A442-6087E246FEC9_namespaceInputX]]></bpmn2:to>
+        </bpmn2:assignment>
+      </bpmn2:dataInputAssociation>
+      <bpmn2:dataInputAssociation>
+        <bpmn2:targetRef>_D97BC19F-BB5C-4C29-A442-6087E246FEC9_modelInputX</bpmn2:targetRef>
+        <bpmn2:assignment>
+          <bpmn2:from xsi:type="bpmn2:tFormalExpression"><![CDATA[debit_decision_rules]]></bpmn2:from>
+          <bpmn2:to xsi:type="bpmn2:tFormalExpression"><![CDATA[_D97BC19F-BB5C-4C29-A442-6087E246FEC9_modelInputX]]></bpmn2:to>
+        </bpmn2:assignment>
+      </bpmn2:dataInputAssociation>
+      <bpmn2:dataInputAssociation>
+        <bpmn2:targetRef>_D97BC19F-BB5C-4C29-A442-6087E246FEC9_decisionInputX</bpmn2:targetRef>
+        <bpmn2:assignment>
+          <bpmn2:from xsi:type="bpmn2:tFormalExpression"><![CDATA[Determin Debit Action]]></bpmn2:from>
+          <bpmn2:to xsi:type="bpmn2:tFormalExpression"><![CDATA[_D97BC19F-BB5C-4C29-A442-6087E246FEC9_decisionInputX]]></bpmn2:to>
+        </bpmn2:assignment>
+      </bpmn2:dataInputAssociation>
+      <bpmn2:dataInputAssociation>
+        <bpmn2:targetRef>_D97BC19F-BB5C-4C29-A442-6087E246FEC9_DepositAmountInputX</bpmn2:targetRef>
+        <bpmn2:assignment>
+          <bpmn2:from xsi:type="bpmn2:tFormalExpression"><![CDATA[2500.0]]></bpmn2:from>
+          <bpmn2:to xsi:type="bpmn2:tFormalExpression"><![CDATA[_D97BC19F-BB5C-4C29-A442-6087E246FEC9_DepositAmountInputX]]></bpmn2:to>
+        </bpmn2:assignment>
+      </bpmn2:dataInputAssociation>
+      <bpmn2:dataInputAssociation>
+        <bpmn2:targetRef>_D97BC19F-BB5C-4C29-A442-6087E246FEC9_ExpectedAmountInputX</bpmn2:targetRef>
+        <bpmn2:assignment>
+          <bpmn2:from xsi:type="bpmn2:tFormalExpression"><![CDATA[2000.0]]></bpmn2:from>
+          <bpmn2:to xsi:type="bpmn2:tFormalExpression"><![CDATA[_D97BC19F-BB5C-4C29-A442-6087E246FEC9_ExpectedAmountInputX]]></bpmn2:to>
+        </bpmn2:assignment>
+      </bpmn2:dataInputAssociation>
+      <bpmn2:dataOutputAssociation>
+        <bpmn2:sourceRef>_D97BC19F-BB5C-4C29-A442-6087E246FEC9_DebitActionOutputX</bpmn2:sourceRef>
+        <bpmn2:targetRef>DebitAction</bpmn2:targetRef>
+      </bpmn2:dataOutputAssociation>
+    </bpmn2:businessRuleTask>
+    <bpmn2:serviceTask id="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC" drools:serviceimplementation="Java" drools:serviceinterface="io.greyparrot.FetchLoanDetails" drools:serviceoperation="executeWorkItem" name="Fetch Loan Details" implementation="Java" operationRef="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_ServiceOperation">
+      <bpmn2:extensionElements>
+        <drools:metaData name="elementname">
+          <drools:metaValue><![CDATA[Fetch Loan Details]]></drools:metaValue>
+        </drools:metaData>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>_85B60E92-C093-441A-A540-E43CE634E2CD</bpmn2:incoming>
+      <bpmn2:outgoing>_BB600A13-FC01-4AAD-B112-D04C758E9692</bpmn2:outgoing>
+      <bpmn2:ioSpecification>
+        <bpmn2:dataInput id="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_AccountIdInputX" drools:dtype="java.lang.String" itemSubjectRef="__B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_AccountIdInputXItem" name="AccountId"/>
+        <bpmn2:inputSet>
+          <bpmn2:dataInputRefs>_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_AccountIdInputX</bpmn2:dataInputRefs>
+        </bpmn2:inputSet>
+      </bpmn2:ioSpecification>
+      <bpmn2:dataInputAssociation>
+        <bpmn2:targetRef>_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_AccountIdInputX</bpmn2:targetRef>
+        <bpmn2:assignment>
+          <bpmn2:from xsi:type="bpmn2:tFormalExpression"><![CDATA["8e6e9ad7-7ecb-4d02-9d0b-9a9119e2c7f3"]]></bpmn2:from>
+          <bpmn2:to xsi:type="bpmn2:tFormalExpression"><![CDATA[_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_AccountIdInputX]]></bpmn2:to>
+        </bpmn2:assignment>
+      </bpmn2:dataInputAssociation>
+    </bpmn2:serviceTask>
+    <bpmn2:endEvent id="_412150FC-F021-4657-888C-17C859438470" name="Transaction Ignored">
+      <bpmn2:extensionElements>
+        <drools:metaData name="elementname">
+          <drools:metaValue><![CDATA[Transaction Ignored]]></drools:metaValue>
+        </drools:metaData>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>_79D33CAA-0664-4D86-9B67-8497300C6A9E</bpmn2:incoming>
+      <bpmn2:terminateEventDefinition/>
+    </bpmn2:endEvent>
+    <bpmn2:exclusiveGateway id="_0443FCE8-D4C5-492D-9EB8-33A937A590CC" drools:dg="_79D33CAA-0664-4D86-9B67-8497300C6A9E" name="Is it an account being monitored by BCB Trade" gatewayDirection="Diverging" default="_79D33CAA-0664-4D86-9B67-8497300C6A9E">
+      <bpmn2:extensionElements>
+        <drools:metaData name="elementname">
+          <drools:metaValue><![CDATA[Is it an account being monitored by BCB Trade]]></drools:metaValue>
+        </drools:metaData>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>_D288D392-4249-4A0C-B1E8-DD309D96EF3E</bpmn2:incoming>
+      <bpmn2:outgoing>_79D33CAA-0664-4D86-9B67-8497300C6A9E</bpmn2:outgoing>
+      <bpmn2:outgoing>_85B60E92-C093-441A-A540-E43CE634E2CD</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:startEvent id="_D808990B-8159-41C4-91A7-D056E9E49213" name="Account Fund Deposit Event Registered">
+      <bpmn2:extensionElements>
+        <drools:metaData name="elementname">
+          <drools:metaValue><![CDATA[Account Fund Deposit Event Registered]]></drools:metaValue>
+        </drools:metaData>
+      </bpmn2:extensionElements>
+      <bpmn2:outgoing>_D288D392-4249-4A0C-B1E8-DD309D96EF3E</bpmn2:outgoing>
+    </bpmn2:startEvent>
+  </bpmn2:process>
+  <bpmndi:BPMNDiagram>
+    <bpmndi:BPMNPlane bpmnElement="loan_recovery_process">
+      <bpmndi:BPMNShape id="shape__D808990B-8159-41C4-91A7-D056E9E49213" bpmnElement="_D808990B-8159-41C4-91A7-D056E9E49213">
+        <dc:Bounds height="56" width="56" x="110" y="157"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape__0443FCE8-D4C5-492D-9EB8-33A937A590CC" bpmnElement="_0443FCE8-D4C5-492D-9EB8-33A937A590CC">
+        <dc:Bounds height="56" width="56" x="348" y="157"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape__412150FC-F021-4657-888C-17C859438470" bpmnElement="_412150FC-F021-4657-888C-17C859438470">
+        <dc:Bounds height="56" width="56" x="348" y="341"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape__B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC" bpmnElement="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC">
+        <dc:Bounds height="102" width="154" x="579" y="134"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape__D97BC19F-BB5C-4C29-A442-6087E246FEC9" bpmnElement="_D97BC19F-BB5C-4C29-A442-6087E246FEC9">
+        <dc:Bounds height="102" width="154" x="847" y="134"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape__7CFF043E-5B1E-465C-BD85-DB93301CD213" bpmnElement="_7CFF043E-5B1E-465C-BD85-DB93301CD213">
+        <dc:Bounds height="56" width="56" x="896" y="537"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape__C5B8B92E-9004-4AC0-B2C1-F27919D2E136" bpmnElement="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136">
+        <dc:Bounds height="102" width="154" x="847" y="324"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge_shape__D808990B-8159-41C4-91A7-D056E9E49213_to_shape__0443FCE8-D4C5-492D-9EB8-33A937A590CC" bpmnElement="_D288D392-4249-4A0C-B1E8-DD309D96EF3E">
+        <di:waypoint x="138" y="185"/>
+        <di:waypoint x="348" y="185"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_shape__0443FCE8-D4C5-492D-9EB8-33A937A590CC_to_shape__412150FC-F021-4657-888C-17C859438470" bpmnElement="_79D33CAA-0664-4D86-9B67-8497300C6A9E">
+        <di:waypoint x="376" y="185"/>
+        <di:waypoint x="376" y="341"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_shape__0443FCE8-D4C5-492D-9EB8-33A937A590CC_to_shape__B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC" bpmnElement="_85B60E92-C093-441A-A540-E43CE634E2CD">
+        <di:waypoint x="376" y="185"/>
+        <di:waypoint x="579" y="185"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_shape__B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC_to_shape__D97BC19F-BB5C-4C29-A442-6087E246FEC9" bpmnElement="_BB600A13-FC01-4AAD-B112-D04C758E9692">
+        <di:waypoint x="656" y="185"/>
+        <di:waypoint x="847" y="185"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_shape__D97BC19F-BB5C-4C29-A442-6087E246FEC9_to_shape__C5B8B92E-9004-4AC0-B2C1-F27919D2E136" bpmnElement="_C275D844-63E1-40D1-AA1A-3BF53CF4D4EE">
+        <di:waypoint x="924" y="185"/>
+        <di:waypoint x="924" y="324"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_shape__C5B8B92E-9004-4AC0-B2C1-F27919D2E136_to_shape__7CFF043E-5B1E-465C-BD85-DB93301CD213" bpmnElement="_9753A27F-FF40-4E4F-9777-298D1FD4EF84">
+        <di:waypoint x="924" y="375"/>
+        <di:waypoint x="924" y="537"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmn2:relationship type="BPSimData">
+    <bpmn2:extensionElements>
+      <bpsim:BPSimData>
+        <bpsim:Scenario id="default" name="Simulationscenario">
+          <bpsim:ScenarioParameters/>
+          <bpsim:ElementParameters elementRef="_D808990B-8159-41C4-91A7-D056E9E49213">
+            <bpsim:TimeParameters>
+              <bpsim:ProcessingTime>
+                <bpsim:NormalDistribution mean="0" standardDeviation="0"/>
+              </bpsim:ProcessingTime>
+            </bpsim:TimeParameters>
+          </bpsim:ElementParameters>
+          <bpsim:ElementParameters elementRef="_B6E1D4A7-CFB7-4DD3-9B44-F95DBF953CAC">
+            <bpsim:TimeParameters>
+              <bpsim:ProcessingTime>
+                <bpsim:NormalDistribution mean="0" standardDeviation="0"/>
+              </bpsim:ProcessingTime>
+            </bpsim:TimeParameters>
+            <bpsim:ResourceParameters>
+              <bpsim:Availability>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:Availability>
+              <bpsim:Quantity>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:Quantity>
+            </bpsim:ResourceParameters>
+            <bpsim:CostParameters>
+              <bpsim:UnitCost>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:UnitCost>
+            </bpsim:CostParameters>
+          </bpsim:ElementParameters>
+          <bpsim:ElementParameters elementRef="_D97BC19F-BB5C-4C29-A442-6087E246FEC9">
+            <bpsim:TimeParameters>
+              <bpsim:ProcessingTime>
+                <bpsim:NormalDistribution mean="0" standardDeviation="0"/>
+              </bpsim:ProcessingTime>
+            </bpsim:TimeParameters>
+            <bpsim:ResourceParameters>
+              <bpsim:Availability>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:Availability>
+              <bpsim:Quantity>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:Quantity>
+            </bpsim:ResourceParameters>
+            <bpsim:CostParameters>
+              <bpsim:UnitCost>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:UnitCost>
+            </bpsim:CostParameters>
+          </bpsim:ElementParameters>
+          <bpsim:ElementParameters elementRef="_C5B8B92E-9004-4AC0-B2C1-F27919D2E136">
+            <bpsim:TimeParameters>
+              <bpsim:ProcessingTime>
+                <bpsim:NormalDistribution mean="0" standardDeviation="0"/>
+              </bpsim:ProcessingTime>
+            </bpsim:TimeParameters>
+            <bpsim:ResourceParameters>
+              <bpsim:Availability>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:Availability>
+              <bpsim:Quantity>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:Quantity>
+            </bpsim:ResourceParameters>
+            <bpsim:CostParameters>
+              <bpsim:UnitCost>
+                <bpsim:FloatingParameter value="0"/>
+              </bpsim:UnitCost>
+            </bpsim:CostParameters>
+          </bpsim:ElementParameters>
+        </bpsim:Scenario>
+      </bpsim:BPSimData>
+    </bpmn2:extensionElements>
+    <bpmn2:source>_pgIXUGFVED6HgZaev9w1bw</bpmn2:source>
+    <bpmn2:target>_pgIXUGFVED6HgZaev9w1bw</bpmn2:target>
+  </bpmn2:relationship>
+</bpmn2:definitions>

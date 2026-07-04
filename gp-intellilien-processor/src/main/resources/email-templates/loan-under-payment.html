@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Reminder - BCB Trade Loan</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #fff3cd;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: #856404;
+            margin: 0;
+            font-size: 24px;
+        }
+        .content {
+            background-color: #ffffff;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .alert {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #ffeaa7;
+            margin: 15px 0;
+        }
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .details-table th,
+        .details-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .details-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+            width: 40%;
+        }
+        .shortfall {
+            color: #dc3545;
+            font-weight: 600;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #ffc107;
+            color: #856404;
+            text-decoration: none;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-weight: 600;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>⚠️ Payment Reminder - BCB Trade Loan</h1>
+        <p>Your recent payment was below the expected amount. Please review and take action.</p>
+    </div>
+    
+    <div class="content">
+        <div class="alert">
+            <strong>Action Required:</strong> Your payment of ${{actualAmount}} is below the expected monthly payment of ${{expectedAmount}}.
+        </div>
+        
+        <h2>Payment Details</h2>
+        <table class="details-table">
+            <tr>
+                <th>Loan ID</th>
+                <td>{{loanId}}</td>
+            </tr>
+            <tr>
+                <th>Account ID</th>
+                <td>{{accountId}}</td>
+            </tr>
+            <tr>
+                <th>Expected Payment</th>
+                <td><strong>${{expectedAmount}}</strong></td>
+            </tr>
+            <tr>
+                <th>Your Payment</th>
+                <td>${{actualAmount}}</td>
+            </tr>
+            <tr>
+                <th>Shortfall Amount</th>
+                <td class="shortfall"><strong>${{shortfallAmount}}</strong></td>
+            </tr>
+            <tr>
+                <th>Payment Date</th>
+                <td>{{paymentDate}}</td>
+            </tr>
+            <tr>
+                <th>Outstanding Balance</th>
+                <td>${{outstandingBalance}}</td>
+            </tr>
+        </table>
+        
+        <h3>Next Steps</h3>
+        <ul>
+            <li><strong>Make the shortfall payment</strong> of ${{shortfallAmount}} within 7 days</li>
+            <li>Contact your loan officer if you need assistance</li>
+            <li>Set up automatic payments to avoid future shortfalls</li>
+        </ul>
+        
+        <div style="text-align: center; margin: 20px 0;">
+            <a href="{{paymentUrl}}" class="btn">Make Payment Now</a>
+        </div>
+        
+        <p><small><strong>Important:</strong> Late or insufficient payments may affect your loan terms and credit rating. Please ensure full payment is made promptly.</small></p>
+    </div>
+    
+    <div class="footer">
+        <p>This is an automated notification from the <strong>GP Intellilien Processing System</strong></p>
+        <p>BCB Trade Loan Services | {{currentDate}}</p>
+        <p>For assistance, contact your loan officer or call our support line.</p>
+    </div>
+</body>
+</html>

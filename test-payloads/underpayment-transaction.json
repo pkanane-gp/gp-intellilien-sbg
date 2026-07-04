@@ -1,0 +1,19 @@
+{
+  "type": "INSERT",
+  "table": "transactions",
+  "record": {
+    "transaction_id": "UNDER-001",
+    "account_id": "8e6e9ad7-7ecb-4d02-9d0b-9a9119e2c7f3",
+    "transaction_type": "Deposit",
+    "amount": 1500,
+    "currency": "GHS",
+    "transaction_date": "2025-08-22T10:30:00.000Z",
+    "description": "Underpayment test - less than expected",
+    "reference": "UNDER-2025082210300001",
+    "status": "Completed",
+    "debit_account_id": "cash-vault-account-id",
+    "credit_account_id": "8e6e9ad7-7ecb-4d02-9d0b-9a9119e2c7f3"
+  },
+  "schema": "public",
+  "old_record": null
+}

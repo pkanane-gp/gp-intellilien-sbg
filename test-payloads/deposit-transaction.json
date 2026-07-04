@@ -1,0 +1,27 @@
+{
+  "type": "INSERT",
+  "table": "transactions",
+  "record": {
+    "transaction_id": "ee3caaaf-3900-4605-9ec0-6e1d5dacf8ee",
+    "account_id": "8e6e9ad7-7ecb-4d02-9d0b-9a9119e2c7f3",
+    "transaction_type": "Deposit",
+    "amount": 2500,
+    "currency": "GHS",
+    "transaction_date": "2025-08-22T10:30:00.000Z",
+    "description": "Customer deposit via mobile banking",
+    "reference": "DEP-2025082210300001",
+    "status": "Completed",
+    "debit_account_id": "cash-vault-account-id",
+    "credit_account_id": "8e6e9ad7-7ecb-4d02-9d0b-9a9119e2c7f3",
+    "created_at": "2025-08-22T10:30:00.000Z",
+    "updated_at": "2025-08-22T10:30:00.000Z"
+  },
+  "enhanced_info": {
+    "debit_account_id": "cash-vault-account-id",
+    "credit_account_id": "8e6e9ad7-7ecb-4d02-9d0b-9a9119e2c7f3",
+    "transaction_reference": "DEP-2025082210300001",
+    "is_double_entry_complete": true
+  },
+  "schema": "public",
+  "old_record": null
+}
